@@ -1,29 +1,39 @@
 import 'dart:io';
 
+import 'package:meta/meta.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 import 'package:cookie_jar/cookie_jar.dart';
 
 import '../logging.dart';
+import 'package:strivacity_flutter_platform_interface/strivacity_flutter_platform_interface.dart' show NetworkConfiguration;
 
 class HttpClient {
-
-  HttpClient({required this.logging});
+  HttpClient({
+    required this.logging,
+    required this.networkConfiguration,
+    CookieJar? cookieJar,
+  }) : _providedCookieJar = cookieJar;
 
   final Logging logging;
+  final NetworkConfiguration networkConfiguration;
+
+  final CookieJar? _providedCookieJar;
   final Dio dio = Dio();
-  late final PersistCookieJar _cookieJar;
+  late final CookieJar _cookieJar;
   bool initialized = false;
 
   Future<void> _init() async {
     if (initialized) return;
 
-    _cookieJar = PersistCookieJar(ignoreExpires: false, storage: FileStorage((await getApplicationCacheDirectory()).path));
+    _cookieJar = _providedCookieJar ?? PersistCookieJar(ignoreExpires: false, storage: FileStorage((await getApplicationCacheDirectory()).path));
     dio.options.headers = {'Content-Type': 'application/json'};
     dio.interceptors.add(CookieManager(_cookieJar));
     dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
+        options.headers.addAll(networkConfiguration.customRequestHeaders);
+        options.headers['User-Agent'] = networkConfiguration.userAgent;
         logging.debug('HTTP ${options.method}: ${options.uri.path}');
         return handler.next(options);
       },
@@ -33,7 +43,8 @@ class HttpClient {
         final shouldLogRedirect = locationHeader != null && redirects.contains(response.statusCode);
         if (shouldLogRedirect) {
           final locationUri = Uri.parse(locationHeader);
-          logging.debug('HTTP ${response.requestOptions.uri.path} [${response.statusCode}]: redirecting to ${locationUri.scheme}://${locationUri.authority}${locationUri.path}');
+          logging.debug(
+              'HTTP ${response.requestOptions.uri.path} [${response.statusCode}]: redirecting to ${locationUri.scheme}://${locationUri.authority}${locationUri.path}');
         } else {
           logging.debug('HTTP ${response.requestOptions.uri.path} [${response.statusCode}]');
         }
@@ -51,6 +62,11 @@ class HttpClient {
     ));
     initialized = true;
   }
+
+  /// Runs [_init] eagerly. Exposed for testing so that test interceptors can be
+  /// added to [dio] after the SDK interceptors are already in place.
+  @visibleForTesting
+  Future<void> initialize() => _init();
 
   /// Sends a GET request to the specified [path].
   ///

@@ -38,6 +38,10 @@ jobs:
         working-directory: strivacity_flutter
         run: cp example/.env.example example/.env
 
+      - name: Generate SDK version
+        working-directory: strivacity_flutter
+        run: dart run build_runner build --delete-conflicting-outputs
+
       - name: Analyze strivacity_flutter
         working-directory: strivacity_flutter
         run: flutter analyze
@@ -76,6 +80,10 @@ jobs:
         working-directory: strivacity_flutter
         run: cp example/.env.example example/.env
 
+      - name: Generate SDK version
+        working-directory: strivacity_flutter
+        run: dart run build_runner build --delete-conflicting-outputs
+
       - name: Build
         working-directory: strivacity_flutter/example
         run: flutter build apk
@@ -101,6 +109,10 @@ jobs:
         working-directory: strivacity_flutter
         run: cp example/.env.example example/.env
 
+      - name: Generate SDK version
+        working-directory: strivacity_flutter
+        run: dart run build_runner build --delete-conflicting-outputs
+
       - name: Build
         working-directory: strivacity_flutter/example
         run: flutter build ipa --no-codesign
@@ -117,6 +129,10 @@ jobs:
           channel: stable
           cache: true
           cache-key: "flutter-:os:-:channel:-:version:-:arch:-:hash:"
+
+      - name: Generate SDK version
+        working-directory: strivacity_flutter
+        run: dart run build_runner build --delete-conflicting-outputs
 
       - name: Test
         working-directory: strivacity_flutter

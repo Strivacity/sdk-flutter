@@ -1,7 +1,6 @@
-import 'package:dio/src/dio.dart';
-import 'package:dio/src/options.dart';
-import 'package:strivacity_flutter/src/logging.dart';
+import 'package:dio/dio.dart';
 import 'package:strivacity_flutter/src/utils/http_client.dart';
+import 'package:strivacity_flutter/strivacity_flutter.dart';
 
 class MockHttpClient implements HttpClient {
   @override
@@ -9,6 +8,9 @@ class MockHttpClient implements HttpClient {
 
   @override
   Dio get dio => throw UnimplementedError();
+
+  @override
+  NetworkConfiguration get networkConfiguration => NetworkConfiguration();
 
   @override
   Future<HttpResponse> followUntil(String path, bool Function(HttpResponse p1) predicate) {
@@ -33,4 +35,6 @@ class MockHttpClient implements HttpClient {
   @override
   Logging get logging => throw UnimplementedError();
 
+  @override
+  Future<void> initialize() async {}
 }

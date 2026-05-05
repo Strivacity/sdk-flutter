@@ -27,3 +27,5 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   mockito: ^5.4.5
+  build_runner: ^2.4.0
+  build_version: ^2.1.3
