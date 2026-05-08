@@ -8,6 +8,8 @@ export 'package:strivacity_flutter_platform_interface/strivacity_flutter_platfor
         IdTokenClaims,
         OidcParams,
         TenantConfiguration,
+        NetworkConfiguration,
+        CustomHeaderFieldName,
         SDKStorage,
         BaseWidgetModel,
         LayoutWidgetModel,
@@ -37,7 +39,7 @@ export 'package:strivacity_flutter_platform_interface/strivacity_flutter_platfor
 
 export 'src/login_handler.dart' show LoginHandler;
 export 'src/login_renderer.dart' show LoginRenderer, LoginContext;
-export 'src/sdk.dart' show StrivacitySDK;
+export 'src/sdk.dart' show StrivacitySDK, NetworkConfigurationExtension;
 export 'src/view_factory.dart' show ViewFactory;
 export 'src/utils/http_client.dart' show HttpResponse;
 export 'src/logging.dart' show Logging;

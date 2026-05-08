@@ -6,6 +6,7 @@
 .idea/
 
 migrate_working_dir/
+strivacity_flutter/lib/src/sdk_version.dart
 
 *.swp
 profile

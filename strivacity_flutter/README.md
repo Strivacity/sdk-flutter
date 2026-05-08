@@ -184,6 +184,33 @@ class MyApp extends StatelessWidget {
 }
 ```
 
+#### Customize network behaviour with NetworkConfiguration
+
+Pass an optional `NetworkConfiguration` to `StrivacitySDK` to control the HTTP headers sent with every request made by the SDK:
+
+```dart
+_sdk = StrivacitySDK(
+  tenantConfiguration: TenantConfiguration(...),
+  storage: KeychainStorage(),
+  networkConfiguration: NetworkConfiguration(
+    userAgent: 'MyApp/1.0.0 (Flutter)',
+    customRequestHeaders: {
+      'x-sty-app-id': 'my-app',
+    },
+  ),
+);
+```
+
+**`userAgent`** — overrides the `User-Agent` header value. Useful when you need to identify your app alongside the SDK. Must be at least 3 characters after trimming; an `ArgumentError` is thrown at construction time otherwise.
+
+**`customRequestHeaders`** — additional headers included in every outgoing request. Keys **must** satisfy all of the following rules:
+
+- prefixed with `x-sty-` (e.g. `x-sty-my-header`)
+- entirely **lowercase**
+- not equal to the bare prefix `"x-sty-"` (i.e. must have at least one character after the prefix)
+
+Violating any of these rules throws an `ArgumentError` at construction time. Headers carrying the `x-sty-` prefix are forwarded to the Strivacity backend and are accessible inside **Hooks**, allowing server-side logic to act on values passed from the mobile app (e.g. app version, feature flags).
+
 Create a `LoginScreen` widget in the `login_screen.dart` file:
 
 ```dart

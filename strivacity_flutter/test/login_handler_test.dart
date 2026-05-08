@@ -8,7 +8,7 @@ import 'mocks/test_logging.dart';
 void main() {
   LoginHandler createLoginHandler(OidcParams params) {
     final logging = TestLogging();
-    final client = HttpClient(logging: logging);
+    final client = HttpClient(logging: logging, networkConfiguration: NetworkConfiguration(), cookieJar: null);
     return LoginHandler(
       sdk: StrivacitySDK(tenantConfiguration: fakeConfig, storage: MockSDKStorage()),
       params: params,
@@ -34,8 +34,7 @@ void main() {
 
         final uri = handler.generateAuthorizationUri();
 
-        expect(
-            uri.toString(), contains('scope=${Uri.encodeQueryComponent(scope1)}+${Uri.encodeQueryComponent(scope2)}'));
+        expect(uri.toString(), contains('scope=${Uri.encodeQueryComponent(scope1)}+${Uri.encodeQueryComponent(scope2)}'));
       });
       test('should skip scope when not defined', () {
         final handler = createLoginHandler(OidcParams(scopes: null));
@@ -136,8 +135,7 @@ void main() {
 
         final uri = handler.generateAuthorizationUri();
 
-        expect(
-            uri.toString(), contains('audience=${Uri.encodeQueryComponent(aud1)}+${Uri.encodeQueryComponent(aud2)}'));
+        expect(uri.toString(), contains('audience=${Uri.encodeQueryComponent(aud1)}+${Uri.encodeQueryComponent(aud2)}'));
       });
       test('should skip audience when not defined', () {
         final handler = createLoginHandler(OidcParams(audiences: null));
@@ -177,8 +175,7 @@ void main() {
 
         final uri = handler.generateAuthorizationUri();
 
-        expect(
-            uri.toString(), contains('acr_values=${Uri.encodeQueryComponent(acr1)}+${Uri.encodeQueryComponent(acr2)}'));
+        expect(uri.toString(), contains('acr_values=${Uri.encodeQueryComponent(acr1)}+${Uri.encodeQueryComponent(acr2)}'));
       });
       test('should skip acr_values when not defined', () {
         final handler = createLoginHandler(OidcParams(acrValues: null));
@@ -218,8 +215,7 @@ void main() {
 
         final uri = handler.generateAuthorizationUri();
 
-        expect(uri.toString(),
-            contains('ui_locales=${Uri.encodeQueryComponent(locale1)}+${Uri.encodeQueryComponent(locale2)}'));
+        expect(uri.toString(), contains('ui_locales=${Uri.encodeQueryComponent(locale1)}+${Uri.encodeQueryComponent(locale2)}'));
       });
       test('should fall back to default when uiLocales is empty', () {
         final handler = createLoginHandler(OidcParams(uiLocales: const []));

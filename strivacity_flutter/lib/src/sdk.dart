@@ -1,19 +1,33 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:meta/meta.dart';
 import 'package:strivacity_flutter_platform_interface/strivacity_flutter_platform_interface.dart';
+import 'package:strivacity_flutter/src/sdk_version.dart';
 
 import 'login_handler.dart';
 import 'utils/http_client.dart';
 import 'logging.dart';
 
+extension NetworkConfigurationExtension on NetworkConfiguration {
+  /// Returns a copy of this NetworkConfiguration with the `x-sty-sdk-version` header set to the current SDK version.
+  /// If the header is already set, it is left unchanged.
+  NetworkConfiguration addSdkVersionCustomHeader() {
+    if (customRequestHeaders.containsKey('x-sty-sdk-version')) {
+      return this;
+    }
+    return NetworkConfiguration(userAgent: userAgent, customRequestHeaders: {...customRequestHeaders, 'x-sty-sdk-version': packageVersion});
+  }
+}
+
 class StrivacitySDK extends StrivacityFlutterPlatform {
   // ignore: constant_identifier_names
   static const String STORE_KEY = 'Strivacity';
 
-  late final HttpClient _httpClient = HttpClient(logging: _logging);
+  late final HttpClient _httpClient;
   final SDKStorage _storage;
   final Logging _logging;
+  final NetworkConfiguration _networkConfiguration;
   bool _initialized = false;
   Future<bool>? _isAuthenticated;
 
@@ -80,8 +94,12 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
     required SDKStorage storage,
     this.session,
     Logging? logging,
+    NetworkConfiguration? networkConfiguration,
+    @visibleForTesting HttpClient? httpClient,
   })  : _storage = storage,
+        _networkConfiguration = networkConfiguration ?? NetworkConfiguration(),
         _logging = logging ?? const DefaultLogging() {
+    _httpClient = httpClient ?? HttpClient(logging: _logging, networkConfiguration: _networkConfiguration);
     _logging.debug("Loading session from storage");
     _storage.get(STORE_KEY).then((data) {
       if (data != null && session == null) {
@@ -96,7 +114,7 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
   /// Initiates the login process with optional OIDC parameters.
   @override
   LoginHandler login([OidcParams? params]) {
-    if(params?.prompt != 'create') {
+    if (params?.prompt != 'create') {
       _logging.info("Login initiated");
     }
     params ??= OidcParams(scopes: tenantConfiguration.scopes);
@@ -122,8 +140,7 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
     }
 
     try {
-      final logoutRequestUrl =
-          Uri.parse('${tenantConfiguration.issuer}/oauth2/sessions/logout').replace(queryParameters: {
+      final logoutRequestUrl = Uri.parse('${tenantConfiguration.issuer}/oauth2/sessions/logout').replace(queryParameters: {
         'id_token_hint': session!.idToken,
         'post_logout_redirect_uri': tenantConfiguration.postLogoutUri.toString(),
       }).toString();
@@ -288,8 +305,7 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
       throw OIDCError('OIDC Error', 'Invalid or missing state');
     }
     if (params['error'] != null) {
-      _logging.error(
-          'OIDC Error: ${params['error']} ${params['error_description']}');
+      _logging.error('OIDC Error: ${params['error']} ${params['error_description']}');
       throw OIDCError(params['error']!, params['error_description']!);
     }
     if (params['code'] == null) {
@@ -319,7 +335,8 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
       _logging.error('Invalid nonce');
       throw OIDCError('OIDC Error', 'Invalid nonce');
     }
-    if (sessionProposal.idTokenClaims?.issuer.scheme != tenantConfiguration.issuer.scheme || sessionProposal.idTokenClaims?.issuer.host != tenantConfiguration.issuer.host) {
+    if (sessionProposal.idTokenClaims?.issuer.scheme != tenantConfiguration.issuer.scheme ||
+        sessionProposal.idTokenClaims?.issuer.host != tenantConfiguration.issuer.host) {
       _logging.error('Invalid issuer');
       throw OIDCError('OIDC Error', 'Invalid issuer');
     }
