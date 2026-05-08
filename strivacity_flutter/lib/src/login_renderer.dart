@@ -152,7 +152,7 @@ class _LoginRendererState extends State<LoginRenderer> {
     }
   }
 
-  _clear() {
+  void _clear() {
     _loginContext.state = LoginFlowState();
     _loginContext.formContexts = {};
     _loginContext.messageContexts = {};
