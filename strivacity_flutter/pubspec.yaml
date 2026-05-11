@@ -5,27 +5,29 @@ homepage: https://github.com/Strivacity/sdk-flutter
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
-  flutter: ">=3.19.0"
+  flutter: ">=3.38.0"
 
 dependencies:
   flutter:
     sdk: flutter
   strivacity_flutter_platform_interface: ^1.0.0
-  crypto: ^3.0.6
-  cookie_jar: ^4.0.8
-  dio: ^5.8.0
-  dio_cookie_manager: ^3.2.0
+  crypto: ^3.0.7
+  cookie_jar: ^4.0.9
+  dio: ^5.9.2
+  dio_cookie_manager: ^3.4.0
   path_provider: ^2.1.5
   meta: ^1.16.0
 
 dependency_overrides:
   strivacity_flutter_platform_interface:
     path: ../strivacity_flutter_platform_interface
+  path_provider_android: ">=2.2.0 <2.3.0"
+  path_provider_foundation: ">=2.4.0 <2.6.0"
 
 dev_dependencies:
-  flutter_lints: ^5.0.0
+  flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
-  mockito: ^5.4.5
-  build_runner: ^2.4.0
+  mockito: ^5.6.4
+  build_runner: ">=2.4.0 <2.15.0"
   build_version: ^2.1.3

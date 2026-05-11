@@ -41,8 +41,8 @@ class _SelectWidgetState extends State<SelectWidget> {
 
     // if there is only 1 element, select it
     if (widget.config.options[0].type == 'item' && widget.config.options.length == 1) {
-       widget.loginContext.setFormState(widget.formId, widget.config.id, widget.config.options[0].value);
-    } else if(widget.config.options[0].type == 'group' && widget.config.options[0]?.options.length == 1) {
+      widget.loginContext.setFormState(widget.formId, widget.config.id, widget.config.options[0].value);
+    } else if (widget.config.options[0].type == 'group' && widget.config.options[0]?.options.length == 1) {
       widget.loginContext.setFormState(widget.formId, widget.config.id, widget.config.options[0].options[0].value);
     }
 
@@ -108,55 +108,59 @@ class _SelectWidgetState extends State<SelectWidget> {
               style: TextStyle(fontSize: Styles.textSizeMedium, color: Styles.textColor),
             ),
           ),
-          ...widget.config.options.map<Widget>((option) {
-            if (option is SelectWidgetOptionGroup) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    option.label ?? '',
-                    style: TextStyle(fontSize: Styles.textSizeMedium, color: Styles.textColor),
-                  ),
-                  ...option.options.map<Widget>((subOption) {
-                    return RadioListTile<String>(
-                      value: subOption.value,
-                      groupValue: widget.loginContext.formContexts[widget.formId]?[widget.config.id],
-                      onChanged: disabled ? null : (value) => onChanged(value),
-                      title: Text(
-                        subOption.label ?? '',
-                        style: TextStyle(color: Styles.textColor),
-                      ),
-                      contentPadding: EdgeInsets.zero,
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      visualDensity: const VisualDensity(
-                        horizontal: VisualDensity.minimumDensity,
-                        vertical: VisualDensity.minimumDensity,
-                      ),
-                      activeColor: Styles.primaryColor,
-                    );
-                  }),
-                ],
-              );
-            } else if (option is SelectWidgetOption) {
-              return RadioListTile<String>(
-                value: option.value,
-                groupValue: widget.loginContext.formContexts[widget.formId]?[widget.config.id],
-                onChanged: disabled ? null : (value) => onChanged(value),
-                title: Text(
-                  option.label ?? '',
-                  style: TextStyle(color: Styles.textColor),
-                ),
-                contentPadding: EdgeInsets.zero,
-                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                visualDensity: const VisualDensity(
-                  horizontal: VisualDensity.minimumDensity,
-                  vertical: VisualDensity.minimumDensity,
-                ),
-                activeColor: Styles.primaryColor,
-              );
-            }
-            return Container();
-          }),
+          RadioGroup<String>(
+            groupValue: widget.loginContext.formContexts[widget.formId]?[widget.config.id],
+            onChanged: (value) {
+              if (!disabled) onChanged(value);
+            },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ...widget.config.options.map<Widget>((option) => switch (option) {
+                      SelectWidgetOptionGroup() => Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              option.label ?? '',
+                              style: TextStyle(fontSize: Styles.textSizeMedium, color: Styles.textColor),
+                            ),
+                            ...option.options.map<Widget>((subOption) {
+                              return RadioListTile<String>(
+                                value: subOption.value,
+                                title: Text(
+                                  subOption.label ?? '',
+                                  style: TextStyle(color: Styles.textColor),
+                                ),
+                                contentPadding: EdgeInsets.zero,
+                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                visualDensity: const VisualDensity(
+                                  horizontal: VisualDensity.minimumDensity,
+                                  vertical: VisualDensity.minimumDensity,
+                                ),
+                                activeColor: Styles.primaryColor,
+                              );
+                            }),
+                          ],
+                        ),
+                      SelectWidgetOption() => RadioListTile<String>(
+                          value: option.value,
+                          title: Text(
+                            option.label ?? '',
+                            style: TextStyle(color: Styles.textColor),
+                          ),
+                          contentPadding: EdgeInsets.zero,
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          visualDensity: const VisualDensity(
+                            horizontal: VisualDensity.minimumDensity,
+                            vertical: VisualDensity.minimumDensity,
+                          ),
+                          activeColor: Styles.primaryColor,
+                        ),
+                      _ => Container(),
+                    }),
+              ],
+            ),
+          ),
         ],
       );
     } else {
@@ -167,7 +171,7 @@ class _SelectWidgetState extends State<SelectWidget> {
             Expanded(
               child: DropdownButtonFormField<String>(
                 isExpanded: true,
-                value: dropdownSelectValue,
+                initialValue: dropdownSelectValue,
                 decoration: Styles.setInputDecoration(
                   InputDecoration(
                     labelText: widget.config.label,
@@ -175,8 +179,7 @@ class _SelectWidgetState extends State<SelectWidget> {
                     errorText: errorMessage,
                   ),
                 ),
-                items: widget.config.options
-                    .expand<DropdownMenuItem<String>>((option) {
+                items: widget.config.options.expand<DropdownMenuItem<String>>((option) {
                   if (option is SelectWidgetOptionGroup) {
                     return [
                       DropdownMenuItem<String>(
@@ -186,8 +189,7 @@ class _SelectWidgetState extends State<SelectWidget> {
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
-                      ...option.options
-                          .map<DropdownMenuItem<String>>((subOption) {
+                      ...option.options.map<DropdownMenuItem<String>>((subOption) {
                         return DropdownMenuItem<String>(
                           value: dropdownSelectValue = subOption.value,
                           child: Padding(

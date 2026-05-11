@@ -30,8 +30,7 @@ class _LoginPageState extends State<LoginPage> {
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    final arguments =
-        ModalRoute.of(context)?.settings.arguments as LoginPageArguments?;
+    final arguments = ModalRoute.of(context)?.settings.arguments as LoginPageArguments?;
     routeArguments = arguments;
   }
 
@@ -66,7 +65,7 @@ class _LoginPageState extends State<LoginPage> {
     Navigator.of(context).pushReplacementNamed('/home');
   }
 
-  _onGlobalMessage(String msg) {
+  void _onGlobalMessage(String msg) {
     Fluttertoast.showToast(
       msg: msg,
       toastLength: Toast.LENGTH_LONG,
