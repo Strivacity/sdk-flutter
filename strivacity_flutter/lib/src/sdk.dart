@@ -235,7 +235,7 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
 
   /// Handles the entry process.
   @override
-  Future<String> entry([Map<String, String> params = const {}]) async {
+  Future<Map<String, String>> entry([Map<String, String> params = const {}]) async {
     final entryUri = Uri.parse('${tenantConfiguration.issuer}/provider/flow/entry');
 
     final queryParams = <String, String>{
@@ -289,7 +289,7 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
         throw OIDCError('OIDC Error', 'Session ID not found in entry response');
       }
 
-      return sessionId;
+      return Map<String, String>.from(redirectUri.queryParameters);
     } catch (e) {
       if (e is OIDCError) {
         rethrow;

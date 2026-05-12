@@ -39,7 +39,9 @@ class _EntryPageState extends State<EntryPage> {
 
   Future<void> _handleEntry() async {
     try {
-      final sessionId = await widget.sdk.entry(_params);
+      final entryParams = await widget.sdk.entry(_params);
+      final sessionId = entryParams['session_id'] ?? '';
+      final language = entryParams['language'];
 
       if (!mounted) {
         return;
@@ -47,7 +49,7 @@ class _EntryPageState extends State<EntryPage> {
 
       if (sessionId.isNotEmpty) {
         final LoginPageArguments args =
-            (optionalOidcParams: null, sessionId: sessionId);
+            (optionalOidcParams: null, sessionId: sessionId, language: language);
         Navigator.of(context)
             .pushReplacementNamed('/login', arguments: args);
       } else {
