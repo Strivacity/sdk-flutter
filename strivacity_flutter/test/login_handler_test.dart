@@ -1,7 +1,10 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:strivacity_flutter/src/utils/http_client.dart';
 import 'package:strivacity_flutter/strivacity_flutter.dart';
 
+import 'mocks/http_client.dart';
 import 'mocks/sdk_storage.dart';
 import 'mocks/test_logging.dart';
 
@@ -238,6 +241,91 @@ void main() {
       });
     });
   });
+
+  group('language', () {
+    CapturingHttpClient createCapturingClient({
+      HttpResponse? postResponse,
+      HttpResponse? followUntilResponse,
+    }) {
+      return CapturingHttpClient(
+        postResponse: postResponse ?? HttpResponse({'screen': 'test-screen'}, 200, {}),
+        followUntilResponse: followUntilResponse,
+      );
+    }
+
+    LoginHandler createHandlerWithClient(HttpClient client, [OidcParams? params]) {
+      final logging = TestLogging();
+      return LoginHandler(
+        sdk: StrivacitySDK(tenantConfiguration: fakeConfig, storage: MockSDKStorage()),
+        params: params ?? OidcParams(),
+        httpClient: client,
+        logging: logging,
+      );
+    }
+
+    test('defaults to OS locale when no language is set', () {
+      final handler = createLoginHandler(OidcParams());
+      final expectedLocale = ui.PlatformDispatcher.instance.locale.toLanguageTag();
+
+      expect(handler.language, equals(expectedLocale));
+    });
+
+    test('overrides language when explicit language is passed to startSession', () async {
+      final client = createCapturingClient();
+      final handler = createHandlerWithClient(client);
+
+      await handler.startSession('fake-session-id', 'hu-HU');
+
+      expect(handler.language, equals('hu-HU'));
+    });
+
+    test('keeps OS locale when no language is passed to startSession', () async {
+      final client = createCapturingClient();
+      final handler = createHandlerWithClient(client);
+      final expectedLocale = ui.PlatformDispatcher.instance.locale.toLanguageTag();
+
+      await handler.startSession('fake-session-id', null);
+
+      expect(handler.language, equals(expectedLocale));
+    });
+
+    test('sets Accept-Language header in submitForm', () async {
+      final client = createCapturingClient();
+      final handler = createHandlerWithClient(client);
+
+      await handler.startSession('fake-session-id', 'de-DE');
+
+      expect(client.language, equals('de-DE'));
+    });
+
+    test('updates language from server response redirect', () async {
+      final redirectUri = 'local-test://some-host/login?session_id=server-session&language=fr-FR';
+      final client = createCapturingClient(
+        followUntilResponse: HttpResponse(null, 302, {
+          'location': [redirectUri],
+        }),
+      );
+      final handler = createHandlerWithClient(client);
+
+      await handler.startSession(null, null);
+
+      expect(handler.language, equals('fr-FR'));
+    });
+
+    test('sets Accept-Language header in followUntil calls', () async {
+      final redirectUri = 'local-test://some-host/login?session_id=server-session';
+      final client = createCapturingClient(
+        followUntilResponse: HttpResponse(null, 302, {
+          'location': [redirectUri],
+        }),
+      );
+      final handler = createHandlerWithClient(client);
+
+      await handler.startSession(null, 'ja-JP');
+
+      expect(client.language, equals('ja-JP'));
+    });
+  });
 }
 
 final fakeConfig = TenantConfiguration(
@@ -247,3 +335,25 @@ final fakeConfig = TenantConfiguration(
   postLogoutUri: 'local-test://some-host/logout',
   scopes: [],
 );
+
+class CapturingHttpClient extends MockHttpClient {
+  final HttpResponse _postResponse;
+  final HttpResponse? _followUntilResponse;
+
+  CapturingHttpClient({required HttpResponse postResponse, HttpResponse? followUntilResponse})
+      : _postResponse = postResponse,
+        _followUntilResponse = followUntilResponse;
+
+  @override
+  Future<HttpResponse> followUntil(
+    String path,
+    bool Function(HttpResponse) predicate,
+  ) async {
+    return _followUntilResponse!;
+  }
+
+  @override
+  Future<HttpResponse> post(String path, {Map<String, dynamic>? headers, dynamic data}) async {
+    return _postResponse;
+  }
+}

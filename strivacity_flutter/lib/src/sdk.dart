@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:dio/dio.dart';
 import 'package:meta/meta.dart';
 import 'package:strivacity_flutter_platform_interface/strivacity_flutter_platform_interface.dart';
 import 'package:strivacity_flutter/src/sdk_version.dart';
@@ -183,13 +182,14 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
       return;
     }
 
-    final response = await _httpClient.sendTokenRequest('${tenantConfiguration.issuer}/oauth2/token', (RequestOptions options) {
-      options.data = {
+    final response = await _httpClient.sendTokenRequest(
+      '${tenantConfiguration.issuer}/oauth2/token',
+      data: {
         'grant_type': 'refresh_token',
         'client_id': tenantConfiguration.clientId,
         'refresh_token': session!.refreshToken,
-      };
-    });
+      },
+    );
 
     session = OidcSession.fromOidcResponse(response.body);
 
@@ -206,21 +206,23 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
 
     try {
       if (session!.refreshToken != null && session!.refreshToken!.isNotEmpty) {
-        await _httpClient.sendTokenRequest('${tenantConfiguration.issuer}/oauth2/revoke', (RequestOptions options) {
-          options.data = {
+        await _httpClient.sendTokenRequest(
+          '${tenantConfiguration.issuer}/oauth2/revoke',
+          data: {
             'client_id': tenantConfiguration.clientId,
             'token_type_hint': 'refresh_token',
             'token': session!.refreshToken,
-          };
-        });
+          },
+        );
       } else if (session!.accessToken != null && session!.accessToken!.isNotEmpty) {
-        await _httpClient.sendTokenRequest('${tenantConfiguration.issuer}/oauth2/revoke', (RequestOptions options) {
-          options.data = {
+        await _httpClient.sendTokenRequest(
+          '${tenantConfiguration.issuer}/oauth2/revoke',
+          data: {
             'client_id': tenantConfiguration.clientId,
             'token_type_hint': 'access_token',
             'token': session!.accessToken,
-          };
-        });
+          },
+        );
       }
     } catch (e) {
       // ignored
@@ -318,16 +320,15 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
     }
 
     final response = await _httpClient.sendTokenRequest(
-        '${tenantConfiguration.issuer}/oauth2/token',
-        (RequestOptions options) => {
-              options.data = {
-                'grant_type': 'authorization_code',
-                'client_id': tenantConfiguration.clientId,
-                'redirect_uri': tenantConfiguration.redirectUri.toString(),
-                'code_verifier': state!.codeVerifier,
-                'code': params['code'],
-              }
-            });
+      '${tenantConfiguration.issuer}/oauth2/token',
+      data: {
+        'grant_type': 'authorization_code',
+        'client_id': tenantConfiguration.clientId,
+        'redirect_uri': tenantConfiguration.redirectUri.toString(),
+        'code_verifier': state!.codeVerifier,
+        'code': params['code'],
+      },
+    );
 
     final sessionProposal = OidcSession.fromOidcResponse(response.body);
 

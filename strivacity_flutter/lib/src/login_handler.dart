@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
 import 'package:strivacity_flutter/src/logging.dart';
@@ -21,8 +22,7 @@ extension type JsonResponse(JSON _) implements JSON {
 
   String? get screen => this['screen'] as String?;
 
-  Iterable<String> get formIds =>
-      [...this['forms']?.map<String>((form) => JsonForm(form).id) ?? []];
+  Iterable<String> get formIds => [...this['forms']?.map<String>((form) => JsonForm(form).id) ?? []];
 }
 
 extension type JsonForm(JSON _) implements JSON {
@@ -36,8 +36,12 @@ class LoginHandler {
   final OidcParams _params;
   final Logging _logging;
 
+  String get language => _httpClient.language;
+  set language(String value) => _httpClient.language = value;
+
   /// internal session ID state
   String? _sessionId;
+
   /// internal last screen state
   _Screen? _lastScreen;
 
@@ -45,12 +49,18 @@ class LoginHandler {
       : _logging = logging,
         _sdk = sdk,
         _params = params,
-        _httpClient = httpClient;
+        _httpClient = httpClient {
+    language = ui.PlatformDispatcher.instance.locale.toLanguageTag();
+  }
 
   /// Starts a new session and returns the session data.
   ///
   /// Throws an [OIDCError] if there is an issue starting the session.
-  Future<Map<String, dynamic>> startSession(String? sessionId) async {
+  Future<Map<String, dynamic>> startSession(String? sessionId, String? language) async {
+    if (language != null) {
+      this.language = language;
+    }
+
     // If a session ID is provided, use it to continue the session.
     if (sessionId != null) {
       _sessionId = sessionId;
@@ -59,22 +69,22 @@ class LoginHandler {
 
     _sdk.state = _generateState();
     var uri = generateAuthorizationUri();
-    uri = uri.replace(queryParameters: {
-      ...uri.queryParameters,
-      'state': _sdk.state!.id,
-      'code_challenge': _sdk.state!.codeChallenge,
-      'nonce': _sdk.state!.nonce,
-    });
+    uri = uri.replace(
+      queryParameters: {...uri.queryParameters, 'state': _sdk.state!.id, 'code_challenge': _sdk.state!.codeChallenge, 'nonce': _sdk.state!.nonce},
+    );
 
-    final response = await _httpClient.followUntil(uri.toString(), (HttpResponse httpResponse) {
-      if (!httpResponse.headers.containsKey('location')) {
-        return true;
-      }
+    final response = await _httpClient.followUntil(
+      uri.toString(),
+      (HttpResponse httpResponse) {
+        if (!httpResponse.headers.containsKey('location')) {
+          return true;
+        }
 
-      final redirectUri = Uri.parse(httpResponse.headers['location']!.first);
-      return _sdk.tenantConfiguration.redirectUri.host == redirectUri.host ||
-          (_sdk.tenantConfiguration.issuer.host == redirectUri.host && redirectUri.path == 'oauth2/error');
-    });
+        final redirectUri = Uri.parse(httpResponse.headers['location']!.first);
+        return _sdk.tenantConfiguration.redirectUri.host == redirectUri.host ||
+            (_sdk.tenantConfiguration.issuer.host == redirectUri.host && redirectUri.path == 'oauth2/error');
+      },
+    );
 
     if (response.headers['location'] == null) {
       throw OIDCError('OIDC Error', response.body);
@@ -98,6 +108,10 @@ class LoginHandler {
       throw OIDCError('Failed to start a session', '"session_id" is missing');
     }
 
+    if (redirectUri.queryParameters['language'] != null) {
+      this.language = redirectUri.queryParameters['language']!;
+    }
+
     _sessionId = redirectUri.queryParameters['session_id'];
 
     return submitForm();
@@ -107,15 +121,18 @@ class LoginHandler {
   ///
   /// Throws an [OIDCError] if there is an issue finalizing the session.
   Future<void> finalizeSession(String finalizeUrl) async {
-    final response = await _httpClient.followUntil(finalizeUrl, (HttpResponse httpResponse) {
-      if (!httpResponse.headers.containsKey('location')) {
-        return true;
-      }
+    final response = await _httpClient.followUntil(
+      finalizeUrl,
+      (HttpResponse httpResponse) {
+        if (!httpResponse.headers.containsKey('location')) {
+          return true;
+        }
 
-      final redirectUri = Uri.parse(httpResponse.headers['location']!.first);
-      return _sdk.tenantConfiguration.redirectUri.host == redirectUri.host ||
-          (_sdk.tenantConfiguration.issuer.host == redirectUri.host && redirectUri.path == 'oauth2/error');
-    });
+        final redirectUri = Uri.parse(httpResponse.headers['location']!.first);
+        return _sdk.tenantConfiguration.redirectUri.host == redirectUri.host ||
+            (_sdk.tenantConfiguration.issuer.host == redirectUri.host && redirectUri.path == 'oauth2/error');
+      },
+    );
 
     if (response.headers['location'] == null) {
       _logging.error('Finalize session failed: No location header in response');
@@ -143,14 +160,11 @@ class LoginHandler {
     var body = JsonResponse({});
 
     try {
-      final response =
-          await _httpClient.post('${_sdk.tenantConfiguration.issuer}/flow/api/v1/$formId', (RequestOptions options) {
-        options.headers = {
-          'Authorization': 'Bearer $_sessionId',
-          'Content-Type': 'application/json',
-        };
-        options.data = jsonEncode(data ?? {});
-      });
+      final response = await _httpClient.post(
+        '${_sdk.tenantConfiguration.issuer}/flow/api/v1/$formId',
+        headers: {'Authorization': 'Bearer $_sessionId'},
+        data: jsonEncode(data ?? {}),
+      );
 
       body = JsonResponse(response.body);
       _lastScreen = body.screen;
@@ -175,14 +189,13 @@ class LoginHandler {
       }
     }
 
-    if(body.isScreenMessageUpdate) {
+    if (body.isScreenMessageUpdate) {
       _logging.info('Updating screen: `$_lastScreen` with forms: ${body.formIds}. Has messages');
-    } else if(body.hasScreen) {
+    } else if (body.hasScreen) {
       _logging.info('Displaying screen: `${body.screen}` with forms: ${body.formIds}');
     }
 
     return body;
-
   }
 
   /// Generates the authorization URI based on the provided [params].
@@ -190,22 +203,21 @@ class LoginHandler {
   Uri generateAuthorizationUri() {
     final uri = Uri.parse('${_sdk.tenantConfiguration.issuer}/oauth2/auth');
 
-    return uri.replace(queryParameters: {
-      'client_id': _sdk.tenantConfiguration.clientId,
-      'redirect_uri': _sdk.tenantConfiguration.redirectUri.toString(),
-      'response_type': 'code',
-      'response_mode': 'query',
-      'scope': {
-        ..._sdk.tenantConfiguration.scopes,
-        ..._params.scopes ?? const []
-      }.join(' '),
-      'code_challenge_method': 'S256',
-      'ui_locales': _params.uiLocales.isNotEmpty ? _params.uiLocales.join(' ') : 'en-US',
-      if (_params.prompt?.trim() case final prompt? when prompt.isNotEmpty) 'prompt': prompt,
-      if (_params.acrValues?.nonBlanks case final acrValues? when acrValues.isNotEmpty) 'acr_values': acrValues.join(' '),
-      if (_params.loginHint?.trim() case final loginHint? when loginHint.isNotEmpty) 'login_hint': loginHint,
-      if (_params.audiences?.nonBlanks case final audiences? when audiences.isNotEmpty) 'audience': audiences.join(' ')
-    });
+    return uri.replace(
+      queryParameters: {
+        'client_id': _sdk.tenantConfiguration.clientId,
+        'redirect_uri': _sdk.tenantConfiguration.redirectUri.toString(),
+        'response_type': 'code',
+        'response_mode': 'query',
+        'scope': {..._sdk.tenantConfiguration.scopes, ..._params.scopes ?? const []}.join(' '),
+        'code_challenge_method': 'S256',
+        'ui_locales': _params.uiLocales.isNotEmpty ? _params.uiLocales.join(' ') : 'en-US',
+        if (_params.prompt?.trim() case final prompt? when prompt.isNotEmpty) 'prompt': prompt,
+        if (_params.acrValues?.nonBlanks case final acrValues? when acrValues.isNotEmpty) 'acr_values': acrValues.join(' '),
+        if (_params.loginHint?.trim() case final loginHint? when loginHint.isNotEmpty) 'login_hint': loginHint,
+        if (_params.audiences?.nonBlanks case final audiences? when audiences.isNotEmpty) 'audience': audiences.join(' '),
+      },
+    );
   }
 
   /// Generates a new OIDC state.

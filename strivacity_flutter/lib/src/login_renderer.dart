@@ -61,6 +61,9 @@ class LoginRenderer extends StatefulWidget {
   /// Optional session ID to continue an existing session.
   final String? sessionId;
 
+  /// Optional language tag to set the language for the login flow.
+  final String? language;
+
   /// The factory for creating view components.
   final ViewFactory viewFactory;
 
@@ -79,6 +82,9 @@ class LoginRenderer extends StatefulWidget {
   /// Callback function to be called for global messages.
   final FutureOr<void> Function(String text)? onGlobalMessage;
 
+  /// Callback function to be called when the language changes during the login flow.
+  final void Function(String language)? onLanguageChanged;
+
   /// Creates a new instance of [LoginRenderer].
   ///
   /// The [sdk] and [viewFactory] parameters are required.
@@ -86,11 +92,13 @@ class LoginRenderer extends StatefulWidget {
     super.key,
     this.params,
     this.sessionId,
+    this.language,
     this.onLogin,
     this.onError,
     this.onFallback,
     this.onClose,
     this.onGlobalMessage,
+    this.onLanguageChanged,
     required this.sdk,
     required this.viewFactory,
   });
@@ -116,8 +124,12 @@ class _LoginRendererState extends State<LoginRenderer> {
 
   Future<void> _init() async {
     try {
-      final data = await _loginHandler.startSession(widget.sessionId);
+      final data = await _loginHandler.startSession(widget.sessionId, widget.language);
       final state = LoginFlowState.fromJson(data);
+
+      if (_loginHandler.language != widget.language) {
+        widget.onLanguageChanged?.call(_loginHandler.language);
+      }
 
       if (await widget.sdk.isAuthenticated) {
         widget.onLogin?.call(widget.sdk.idTokenClaims);
@@ -242,21 +254,37 @@ class _LoginRendererState extends State<LoginRenderer> {
 
         switch (w.type) {
           case 'checkbox':
-            return widget.viewFactory
-                .getCheckboxWidget(key: Key('${f.id}|${w.id}'), formId: f.id, loginContext: _loginContext, config: w as CheckboxWidgetModel);
+            return widget.viewFactory.getCheckboxWidget(
+              key: Key('${f.id}|${w.id}'),
+              formId: f.id,
+              loginContext: _loginContext,
+              config: w as CheckboxWidgetModel,
+            );
           case 'date':
             return widget.viewFactory.getDateWidget(key: Key('${f.id}|${w.id}'), formId: f.id, loginContext: _loginContext, config: w as DateWidgetModel);
           case 'input':
             return widget.viewFactory.getInputWidget(key: Key('${f.id}|${w.id}'), formId: f.id, loginContext: _loginContext, config: w as InputWidgetModel);
           case 'multiSelect':
-            return widget.viewFactory
-                .getMultiSelectWidget(key: Key('${f.id}|${w.id}'), formId: f.id, loginContext: _loginContext, config: w as MultiSelectWidgetModel);
+            return widget.viewFactory.getMultiSelectWidget(
+              key: Key('${f.id}|${w.id}'),
+              formId: f.id,
+              loginContext: _loginContext,
+              config: w as MultiSelectWidgetModel,
+            );
           case 'passcode':
-            return widget.viewFactory
-                .getPasscodeWidget(key: Key('${f.id}|${w.id}'), formId: f.id, loginContext: _loginContext, config: w as PasscodeWidgetModel);
+            return widget.viewFactory.getPasscodeWidget(
+              key: Key('${f.id}|${w.id}'),
+              formId: f.id,
+              loginContext: _loginContext,
+              config: w as PasscodeWidgetModel,
+            );
           case 'password':
-            return widget.viewFactory
-                .getPasswordWidget(key: Key('${f.id}|${w.id}'), formId: f.id, loginContext: _loginContext, config: w as PasswordWidgetModel);
+            return widget.viewFactory.getPasswordWidget(
+              key: Key('${f.id}|${w.id}'),
+              formId: f.id,
+              loginContext: _loginContext,
+              config: w as PasswordWidgetModel,
+            );
           case 'phone':
             return widget.viewFactory.getPhoneWidget(key: Key('${f.id}|${w.id}'), formId: f.id, loginContext: _loginContext, config: w as PhoneWidgetModel);
           case 'select':

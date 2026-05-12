@@ -1,4 +1,5 @@
 // ignore_for_file: avoid_print
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
@@ -12,7 +13,7 @@ import '../view_factory.dart';
 /// [optionalOidcParams] during OIDC flow
 ///
 /// Either may be set - think of it as a union value.
-typedef LoginPageArguments = ({OidcParams? optionalOidcParams, String? sessionId});
+typedef LoginPageArguments = ({OidcParams? optionalOidcParams, String? sessionId, String? language});
 
 class LoginPage extends StatefulWidget {
   final StrivacitySDK sdk;
@@ -25,6 +26,7 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   LoginPageArguments? routeArguments;
+  String language = ui.PlatformDispatcher.instance.locale.toLanguageTag();
 
   @override
   void didChangeDependencies() {
@@ -32,6 +34,10 @@ class _LoginPageState extends State<LoginPage> {
 
     final arguments = ModalRoute.of(context)?.settings.arguments as LoginPageArguments?;
     routeArguments = arguments;
+
+    if (routeArguments?.language != null) {
+      language = routeArguments!.language!;
+    }
   }
 
   void _showErrorToast(String msg) {
@@ -90,11 +96,13 @@ class _LoginPageState extends State<LoginPage> {
             viewFactory: CustomViewFactory(),
             params: routeArguments?.optionalOidcParams,
             sessionId: routeArguments?.sessionId,
+            language: language,
             onLogin: (_) => _onLogin(context),
             onError: (e, stackTrace) => _onError(context, e, stackTrace),
             onFallback: (uri, errorMessage) => _onFallback(context, uri, errorMessage),
             onClose: () => _onClose(context),
             onGlobalMessage: _onGlobalMessage,
+            onLanguageChanged: (lang) => setState(() => language = lang),
           ),
         ),
         floatingActionButton: FloatingActionButton(

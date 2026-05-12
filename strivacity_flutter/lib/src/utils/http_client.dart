@@ -23,6 +23,7 @@ class HttpClient {
   final Dio dio = Dio();
   late final CookieJar _cookieJar;
   bool initialized = false;
+  String language = '';
 
   Future<void> _init() async {
     if (initialized) return;
@@ -32,6 +33,9 @@ class HttpClient {
     dio.interceptors.add(CookieManager(_cookieJar));
     dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
+        if (language.trim().isNotEmpty) {
+          options.headers['Accept-Language'] = language;
+        }
         options.headers.addAll(networkConfiguration.customRequestHeaders);
         options.headers['User-Agent'] = networkConfiguration.userAgent;
         logging.debug('HTTP ${options.method}: ${options.uri.path}');
@@ -70,17 +74,11 @@ class HttpClient {
 
   /// Sends a GET request to the specified [path].
   ///
-  /// Optionally takes an [httpCustomizer] function to customize the request options.
   /// Returns an [HttpResponse] containing the response data, status code, and headers.
-  Future<HttpResponse> get(String path, [Function(RequestOptions)? httpCustomizer]) async {
+  Future<HttpResponse> get(String path) async {
     await _init();
 
     final options = RequestOptions(path: path, method: 'GET', validateStatus: (status) => true);
-
-    if (httpCustomizer != null) {
-      httpCustomizer(options);
-    }
-
     final response = await dio.fetch(options);
 
     return HttpResponse(response.data, response.statusCode, response.headers.map);
@@ -88,16 +86,17 @@ class HttpClient {
 
   /// Sends a POST request to the specified [path].
   ///
-  /// Optionally takes an [httpCustomizer] function to customize the request options.
+  /// Optionally takes [headers] and a request [data] body.
   /// Returns an [HttpResponse] containing the response data, status code, and headers.
-  Future<HttpResponse> post(String path, [Function(RequestOptions)? httpCustomizer]) async {
+  Future<HttpResponse> post(String path, {Map<String, dynamic>? headers, dynamic data}) async {
     await _init();
 
-    final options = RequestOptions(path: path, method: 'POST');
-
-    if (httpCustomizer != null) {
-      httpCustomizer(options);
-    }
+    final options = RequestOptions(
+      path: path,
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', ...?headers},
+      data: data,
+    );
 
     final response = await dio.fetch(options);
 
@@ -106,16 +105,18 @@ class HttpClient {
 
   /// Sends a token request to the specified [path].
   ///
-  /// Optionally takes an [httpCustomizer] function to customize the request options.
+  /// Optionally takes a request [data] body.
   /// Returns an [HttpResponse] containing the response data, status code, and headers.
-  Future<HttpResponse> sendTokenRequest(String path, [Function(RequestOptions)? httpCustomizer]) async {
+  Future<HttpResponse> sendTokenRequest(String path, {dynamic data}) async {
     await _init();
 
-    final options = RequestOptions(path: path, method: 'POST', headers: {'Content-Type': 'application/x-www-form-urlencoded'}, followRedirects: false);
-
-    if (httpCustomizer != null) {
-      httpCustomizer(options);
-    }
+    final options = RequestOptions(
+      path: path,
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      followRedirects: false,
+      data: data,
+    );
 
     final response = await dio.fetch(options);
 
@@ -132,9 +133,11 @@ class HttpClient {
     HttpResponse response;
 
     do {
-      response = await get(path, (RequestOptions options) {
-        options.followRedirects = false;
-      });
+      await _init();
+
+      final options = RequestOptions(path: path, method: 'GET', followRedirects: false, validateStatus: (status) => true);
+      final dioResponse = await dio.fetch(options);
+      response = HttpResponse(dioResponse.data, dioResponse.statusCode, dioResponse.headers.map);
 
       if (predicate(response)) {
         return response;
