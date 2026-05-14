@@ -7,7 +7,8 @@ import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 import 'package:cookie_jar/cookie_jar.dart';
 
 import '../logging.dart';
-import 'package:strivacity_flutter_platform_interface/strivacity_flutter_platform_interface.dart' show NetworkConfiguration;
+import 'package:strivacity_flutter_platform_interface/strivacity_flutter_platform_interface.dart'
+    show NetworkConfiguration;
 
 class HttpClient {
   HttpClient({
@@ -28,7 +29,10 @@ class HttpClient {
   Future<void> _init() async {
     if (initialized) return;
 
-    _cookieJar = _providedCookieJar ?? PersistCookieJar(ignoreExpires: false, storage: FileStorage((await getApplicationCacheDirectory()).path));
+    _cookieJar = _providedCookieJar ??
+        PersistCookieJar(
+            ignoreExpires: false,
+            storage: FileStorage((await getApplicationCacheDirectory()).path));
     dio.options.headers = {'Content-Type': 'application/json'};
     dio.interceptors.add(CookieManager(_cookieJar));
     dio.interceptors.add(InterceptorsWrapper(
@@ -42,15 +46,24 @@ class HttpClient {
         return handler.next(options);
       },
       onResponse: (response, handler) async {
-        const redirects = {HttpStatus.movedPermanently, HttpStatus.found, HttpStatus.seeOther, HttpStatus.temporaryRedirect, HttpStatus.permanentRedirect};
-        final locationHeader = response.headers.value(HttpHeaders.locationHeader);
-        final shouldLogRedirect = locationHeader != null && redirects.contains(response.statusCode);
+        const redirects = {
+          HttpStatus.movedPermanently,
+          HttpStatus.found,
+          HttpStatus.seeOther,
+          HttpStatus.temporaryRedirect,
+          HttpStatus.permanentRedirect
+        };
+        final locationHeader =
+            response.headers.value(HttpHeaders.locationHeader);
+        final shouldLogRedirect =
+            locationHeader != null && redirects.contains(response.statusCode);
         if (shouldLogRedirect) {
           final locationUri = Uri.parse(locationHeader);
           logging.debug(
               'HTTP ${response.requestOptions.uri.path} [${response.statusCode}]: redirecting to ${locationUri.scheme}://${locationUri.authority}${locationUri.path}');
         } else {
-          logging.debug('HTTP ${response.requestOptions.uri.path} [${response.statusCode}]');
+          logging.debug(
+              'HTTP ${response.requestOptions.uri.path} [${response.statusCode}]');
         }
 
         final eventId = response.headers["X-Event-ID"]?.join(" ");
@@ -60,7 +73,8 @@ class HttpClient {
         return handler.next(response);
       },
       onError: (DioException e, handler) async {
-        logging.debug('HTTP ${e.response?.requestOptions.uri.path} [${e.response?.statusCode}]: ${e.message} ${e.error}');
+        logging.debug(
+            'HTTP ${e.response?.requestOptions.uri.path} [${e.response?.statusCode}]: ${e.message} ${e.error}');
         return handler.next(e);
       },
     ));
@@ -78,17 +92,20 @@ class HttpClient {
   Future<HttpResponse> get(String path) async {
     await _init();
 
-    final options = RequestOptions(path: path, method: 'GET', validateStatus: (status) => true);
+    final options = RequestOptions(
+        path: path, method: 'GET', validateStatus: (status) => true);
     final response = await dio.fetch(options);
 
-    return HttpResponse(response.data, response.statusCode, response.headers.map);
+    return HttpResponse(
+        response.data, response.statusCode, response.headers.map);
   }
 
   /// Sends a POST request to the specified [path].
   ///
   /// Optionally takes [headers] and a request [data] body.
   /// Returns an [HttpResponse] containing the response data, status code, and headers.
-  Future<HttpResponse> post(String path, {Map<String, dynamic>? headers, dynamic data}) async {
+  Future<HttpResponse> post(String path,
+      {Map<String, dynamic>? headers, dynamic data}) async {
     await _init();
 
     final options = RequestOptions(
@@ -100,7 +117,8 @@ class HttpClient {
 
     final response = await dio.fetch(options);
 
-    return HttpResponse(response.data, response.statusCode, response.headers.map);
+    return HttpResponse(
+        response.data, response.statusCode, response.headers.map);
   }
 
   /// Sends a token request to the specified [path].
@@ -120,7 +138,8 @@ class HttpClient {
 
     final response = await dio.fetch(options);
 
-    return HttpResponse(response.data, response.statusCode, response.headers.map);
+    return HttpResponse(
+        response.data, response.statusCode, response.headers.map);
   }
 
   /// Follows redirects until the specified [predicate] is satisfied.
@@ -128,22 +147,30 @@ class HttpClient {
   /// Takes a [path] and a [predicate] function that checks the [HttpResponse].
   /// Returns the [HttpResponse] if the predicate is satisfied within 10 redirects.
   /// Throws an exception if the predicate is not satisfied within 10 redirects.
-  Future<HttpResponse> followUntil(String path, bool Function(HttpResponse) predicate) async {
+  Future<HttpResponse> followUntil(
+      String path, bool Function(HttpResponse) predicate) async {
     int redirectionCounter = 0;
     HttpResponse response;
 
     do {
       await _init();
 
-      final options = RequestOptions(path: path, method: 'GET', followRedirects: false, validateStatus: (status) => true);
+      final options = RequestOptions(
+          path: path,
+          method: 'GET',
+          followRedirects: false,
+          validateStatus: (status) => true);
       final dioResponse = await dio.fetch(options);
-      response = HttpResponse(dioResponse.data, dioResponse.statusCode, dioResponse.headers.map);
+      response = HttpResponse(
+          dioResponse.data, dioResponse.statusCode, dioResponse.headers.map);
 
       if (predicate(response)) {
         return response;
       }
 
-      if (response.responseCode != 301 && response.responseCode != 302 && response.responseCode != 303) {
+      if (response.responseCode != 301 &&
+          response.responseCode != 302 &&
+          response.responseCode != 303) {
         throw Exception('No such element');
       }
 

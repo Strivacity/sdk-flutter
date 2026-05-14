@@ -11,9 +11,13 @@ import 'mocks/test_logging.dart';
 void main() {
   LoginHandler createLoginHandler(OidcParams params) {
     final logging = TestLogging();
-    final client = HttpClient(logging: logging, networkConfiguration: NetworkConfiguration(), cookieJar: null);
+    final client = HttpClient(
+        logging: logging,
+        networkConfiguration: NetworkConfiguration(),
+        cookieJar: null);
     return LoginHandler(
-      sdk: StrivacitySDK(tenantConfiguration: fakeConfig, storage: MockSDKStorage()),
+      sdk: StrivacitySDK(
+          tenantConfiguration: fakeConfig, storage: MockSDKStorage()),
       params: params,
       httpClient: client,
       logging: logging,
@@ -28,16 +32,21 @@ void main() {
 
         final uri = handler.generateAuthorizationUri();
 
-        expect(uri.toString(), contains('scope=${Uri.encodeQueryComponent(scope)}'));
+        expect(uri.toString(),
+            contains('scope=${Uri.encodeQueryComponent(scope)}'));
       });
       test('should add optional scope when defined multiple value', () {
         const scope1 = 'acr1';
         const scope2 = 'acr2/';
-        final handler = createLoginHandler(OidcParams(scopes: [scope1, scope2]));
+        final handler =
+            createLoginHandler(OidcParams(scopes: [scope1, scope2]));
 
         final uri = handler.generateAuthorizationUri();
 
-        expect(uri.toString(), contains('scope=${Uri.encodeQueryComponent(scope1)}+${Uri.encodeQueryComponent(scope2)}'));
+        expect(
+            uri.toString(),
+            contains(
+                'scope=${Uri.encodeQueryComponent(scope1)}+${Uri.encodeQueryComponent(scope2)}'));
       });
       test('should skip scope when not defined', () {
         final handler = createLoginHandler(OidcParams(scopes: null));
@@ -61,7 +70,8 @@ void main() {
 
         final uri = handler.generateAuthorizationUri();
 
-        expect(uri.toString(), contains('login_hint=${Uri.encodeQueryComponent(hint)}'));
+        expect(uri.toString(),
+            contains('login_hint=${Uri.encodeQueryComponent(hint)}'));
       });
       test('should skip login_hint when value is empty', () {
         const hint = '';
@@ -95,7 +105,8 @@ void main() {
 
         final uri = handler.generateAuthorizationUri();
 
-        expect(uri.toString(), contains('prompt=${Uri.encodeQueryComponent(prompt)}'));
+        expect(uri.toString(),
+            contains('prompt=${Uri.encodeQueryComponent(prompt)}'));
       });
       test('should skip prompt when value is empty', () {
         const prompt = '';
@@ -129,7 +140,8 @@ void main() {
 
         final uri = handler.generateAuthorizationUri();
 
-        expect(uri.toString(), contains('audience=${Uri.encodeQueryComponent(aud1)}'));
+        expect(uri.toString(),
+            contains('audience=${Uri.encodeQueryComponent(aud1)}'));
       });
       test('should add optional audience when defined multiple value', () {
         const aud1 = 'http://localhost/aud1';
@@ -138,7 +150,10 @@ void main() {
 
         final uri = handler.generateAuthorizationUri();
 
-        expect(uri.toString(), contains('audience=${Uri.encodeQueryComponent(aud1)}+${Uri.encodeQueryComponent(aud2)}'));
+        expect(
+            uri.toString(),
+            contains(
+                'audience=${Uri.encodeQueryComponent(aud1)}+${Uri.encodeQueryComponent(aud2)}'));
       });
       test('should skip audience when not defined', () {
         final handler = createLoginHandler(OidcParams(audiences: null));
@@ -169,7 +184,8 @@ void main() {
 
         final uri = handler.generateAuthorizationUri();
 
-        expect(uri.toString(), contains('acr_values=${Uri.encodeQueryComponent(acr1)}'));
+        expect(uri.toString(),
+            contains('acr_values=${Uri.encodeQueryComponent(acr1)}'));
       });
       test('should add optional acr_values when defined multiple value', () {
         const acr1 = 'acr1';
@@ -178,7 +194,10 @@ void main() {
 
         final uri = handler.generateAuthorizationUri();
 
-        expect(uri.toString(), contains('acr_values=${Uri.encodeQueryComponent(acr1)}+${Uri.encodeQueryComponent(acr2)}'));
+        expect(
+            uri.toString(),
+            contains(
+                'acr_values=${Uri.encodeQueryComponent(acr1)}+${Uri.encodeQueryComponent(acr2)}'));
       });
       test('should skip acr_values when not defined', () {
         final handler = createLoginHandler(OidcParams(acrValues: null));
@@ -209,16 +228,21 @@ void main() {
 
         final uri = handler.generateAuthorizationUri();
 
-        expect(uri.toString(), contains('ui_locales=${Uri.encodeQueryComponent(locale)}'));
+        expect(uri.toString(),
+            contains('ui_locales=${Uri.encodeQueryComponent(locale)}'));
       });
       test('should add optional ui_locales when defined multiple value', () {
         const locale1 = 'acr1';
         const locale2 = 'acr2/';
-        final handler = createLoginHandler(OidcParams(uiLocales: [locale1, locale2]));
+        final handler =
+            createLoginHandler(OidcParams(uiLocales: [locale1, locale2]));
 
         final uri = handler.generateAuthorizationUri();
 
-        expect(uri.toString(), contains('ui_locales=${Uri.encodeQueryComponent(locale1)}+${Uri.encodeQueryComponent(locale2)}'));
+        expect(
+            uri.toString(),
+            contains(
+                'ui_locales=${Uri.encodeQueryComponent(locale1)}+${Uri.encodeQueryComponent(locale2)}'));
       });
       test('should fall back to default when uiLocales is empty', () {
         final handler = createLoginHandler(OidcParams(uiLocales: const []));
@@ -234,7 +258,10 @@ void main() {
         final url = handler.generateAuthorizationUri().toString();
 
         expect(url, contains('client_id=test-client-id'));
-        expect(url, contains('redirect_uri=${Uri.encodeQueryComponent('local-test://some-host/login')}'));
+        expect(
+            url,
+            contains(
+                'redirect_uri=${Uri.encodeQueryComponent('local-test://some-host/login')}'));
         expect(url, contains('response_type=code'));
         expect(url, contains('response_mode=query'));
         expect(url, contains('code_challenge_method=S256'));
@@ -248,15 +275,18 @@ void main() {
       HttpResponse? followUntilResponse,
     }) {
       return CapturingHttpClient(
-        postResponse: postResponse ?? HttpResponse({'screen': 'test-screen'}, 200, {}),
+        postResponse:
+            postResponse ?? HttpResponse({'screen': 'test-screen'}, 200, {}),
         followUntilResponse: followUntilResponse,
       );
     }
 
-    LoginHandler createHandlerWithClient(HttpClient client, [OidcParams? params]) {
+    LoginHandler createHandlerWithClient(HttpClient client,
+        [OidcParams? params]) {
       final logging = TestLogging();
       return LoginHandler(
-        sdk: StrivacitySDK(tenantConfiguration: fakeConfig, storage: MockSDKStorage()),
+        sdk: StrivacitySDK(
+            tenantConfiguration: fakeConfig, storage: MockSDKStorage()),
         params: params ?? OidcParams(),
         httpClient: client,
         logging: logging,
@@ -265,12 +295,14 @@ void main() {
 
     test('defaults to OS locale when no language is set', () {
       final handler = createLoginHandler(OidcParams());
-      final expectedLocale = ui.PlatformDispatcher.instance.locale.toLanguageTag();
+      final expectedLocale =
+          ui.PlatformDispatcher.instance.locale.toLanguageTag();
 
       expect(handler.language, equals(expectedLocale));
     });
 
-    test('overrides language when explicit language is passed to startSession', () async {
+    test('overrides language when explicit language is passed to startSession',
+        () async {
       final client = createCapturingClient();
       final handler = createHandlerWithClient(client);
 
@@ -279,10 +311,12 @@ void main() {
       expect(handler.language, equals('hu-HU'));
     });
 
-    test('keeps OS locale when no language is passed to startSession', () async {
+    test('keeps OS locale when no language is passed to startSession',
+        () async {
       final client = createCapturingClient();
       final handler = createHandlerWithClient(client);
-      final expectedLocale = ui.PlatformDispatcher.instance.locale.toLanguageTag();
+      final expectedLocale =
+          ui.PlatformDispatcher.instance.locale.toLanguageTag();
 
       await handler.startSession('fake-session-id', null);
 
@@ -299,7 +333,8 @@ void main() {
     });
 
     test('updates language from server response redirect', () async {
-      final redirectUri = 'local-test://some-host/login?session_id=server-session&language=fr-FR';
+      final redirectUri =
+          'local-test://some-host/login?session_id=server-session&language=fr-FR';
       final client = createCapturingClient(
         followUntilResponse: HttpResponse(null, 302, {
           'location': [redirectUri],
@@ -313,7 +348,8 @@ void main() {
     });
 
     test('sets Accept-Language header in followUntil calls', () async {
-      final redirectUri = 'local-test://some-host/login?session_id=server-session';
+      final redirectUri =
+          'local-test://some-host/login?session_id=server-session';
       final client = createCapturingClient(
         followUntilResponse: HttpResponse(null, 302, {
           'location': [redirectUri],
@@ -340,7 +376,8 @@ class CapturingHttpClient extends MockHttpClient {
   final HttpResponse _postResponse;
   final HttpResponse? _followUntilResponse;
 
-  CapturingHttpClient({required HttpResponse postResponse, HttpResponse? followUntilResponse})
+  CapturingHttpClient(
+      {required HttpResponse postResponse, HttpResponse? followUntilResponse})
       : _postResponse = postResponse,
         _followUntilResponse = followUntilResponse;
 
@@ -353,7 +390,8 @@ class CapturingHttpClient extends MockHttpClient {
   }
 
   @override
-  Future<HttpResponse> post(String path, {Map<String, dynamic>? headers, dynamic data}) async {
+  Future<HttpResponse> post(String path,
+      {Map<String, dynamic>? headers, dynamic data}) async {
     return _postResponse;
   }
 }

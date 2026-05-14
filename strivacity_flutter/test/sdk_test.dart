@@ -64,8 +64,10 @@ void main() {
       expectLater(await sdk.isAuthenticated, false);
       expect(sdk.tenantConfiguration.issuer, Uri.parse('https://example.com'));
       expect(sdk.tenantConfiguration.clientId, 'client_id');
-      expect(sdk.tenantConfiguration.redirectUri, Uri.parse('https://example.com/redirect'));
-      expect(sdk.tenantConfiguration.postLogoutUri, Uri.parse('https://example.com/logout'));
+      expect(sdk.tenantConfiguration.redirectUri,
+          Uri.parse('https://example.com/redirect'));
+      expect(sdk.tenantConfiguration.postLogoutUri,
+          Uri.parse('https://example.com/logout'));
     });
 
     test('initializes correctly with networkConfiguration', () async {
@@ -131,14 +133,16 @@ void main() {
 
     test('rejects header with uppercase characters', () {
       expect(
-        () => NetworkConfiguration(customRequestHeaders: {'X-Sty-App-Id': 'my-app'}),
+        () => NetworkConfiguration(
+            customRequestHeaders: {'X-Sty-App-Id': 'my-app'}),
         throwsArgumentError,
       );
     });
 
     test('rejects header without x-sty- prefix', () {
       expect(
-        () => NetworkConfiguration(customRequestHeaders: {'Authorization': 'Bearer token'}),
+        () => NetworkConfiguration(
+            customRequestHeaders: {'Authorization': 'Bearer token'}),
         throwsArgumentError,
       );
     });
@@ -154,12 +158,14 @@ void main() {
       final config = NetworkConfiguration(
         customRequestHeaders: {'x-sty-foo': 'bar'},
       );
-      expect(() => config.customRequestHeaders['x-sty-new'] = 'value', throwsUnsupportedError);
+      expect(() => config.customRequestHeaders['x-sty-new'] = 'value',
+          throwsUnsupportedError);
     });
   });
 
   group('HttpClient header injection', () {
-    Future<({HttpClient client, List<Map<String, dynamic>> captured})> buildCapturing(
+    Future<({HttpClient client, List<Map<String, dynamic>> captured})>
+        buildCapturing(
       NetworkConfiguration config,
     ) async {
       final client = HttpClient(
@@ -172,7 +178,8 @@ void main() {
       client.dio.interceptors.add(InterceptorsWrapper(
         onRequest: (options, handler) {
           captured.add(Map<String, dynamic>.from(options.headers));
-          handler.resolve(Response(requestOptions: options, statusCode: 200, data: '{}'));
+          handler.resolve(
+              Response(requestOptions: options, statusCode: 200, data: '{}'));
         },
       ));
       return (client: client, captured: captured);
@@ -196,7 +203,8 @@ void main() {
 
     test('two custom x-sty- headers both appear in request', () async {
       final (:client, :captured) = await buildCapturing(
-        NetworkConfiguration(customRequestHeaders: {'x-sty-foo': 'bar', 'x-sty-baz': 'qux'}),
+        NetworkConfiguration(
+            customRequestHeaders: {'x-sty-foo': 'bar', 'x-sty-baz': 'qux'}),
       );
       await client.get('https://example.com');
 

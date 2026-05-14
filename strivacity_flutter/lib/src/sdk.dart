@@ -15,7 +15,10 @@ extension NetworkConfigurationExtension on NetworkConfiguration {
     if (customRequestHeaders.containsKey('x-sty-sdk-version')) {
       return this;
     }
-    return NetworkConfiguration(userAgent: userAgent, customRequestHeaders: {...customRequestHeaders, 'x-sty-sdk-version': packageVersion});
+    return NetworkConfiguration(userAgent: userAgent, customRequestHeaders: {
+      ...customRequestHeaders,
+      'x-sty-sdk-version': packageVersion
+    });
   }
 }
 
@@ -51,7 +54,8 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
 
   /// Checks if the access token is expired.
   bool get accessTokenExpired {
-    return session?.accessToken == null || (session?.expiration.isBefore(DateTime.now()) ?? true);
+    return session?.accessToken == null ||
+        (session?.expiration.isBefore(DateTime.now()) ?? true);
   }
 
   /// Returns the refresh token.
@@ -98,7 +102,9 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
   })  : _storage = storage,
         _networkConfiguration = networkConfiguration ?? NetworkConfiguration(),
         _logging = logging ?? const DefaultLogging() {
-    _httpClient = httpClient ?? HttpClient(logging: _logging, networkConfiguration: _networkConfiguration);
+    _httpClient = httpClient ??
+        HttpClient(
+            logging: _logging, networkConfiguration: _networkConfiguration);
     _logging.debug("Loading session from storage");
     _storage.get(STORE_KEY).then((data) {
       if (data != null && session == null) {
@@ -118,7 +124,8 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
     }
     params ??= OidcParams(scopes: tenantConfiguration.scopes);
 
-    return LoginHandler(sdk: this, params: params, httpClient: _httpClient, logging: _logging);
+    return LoginHandler(
+        sdk: this, params: params, httpClient: _httpClient, logging: _logging);
   }
 
   /// Initiates the registration process with optional OIDC parameters.
@@ -139,9 +146,12 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
     }
 
     try {
-      final logoutRequestUrl = Uri.parse('${tenantConfiguration.issuer}/oauth2/sessions/logout').replace(queryParameters: {
+      final logoutRequestUrl =
+          Uri.parse('${tenantConfiguration.issuer}/oauth2/sessions/logout')
+              .replace(queryParameters: {
         'id_token_hint': session!.idToken,
-        'post_logout_redirect_uri': tenantConfiguration.postLogoutUri.toString(),
+        'post_logout_redirect_uri':
+            tenantConfiguration.postLogoutUri.toString(),
       }).toString();
 
       String? lastLocationHeader;
@@ -154,13 +164,16 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
           if (lastLocationHeader == null) {
             return true;
           }
-          if (!lastLocationHeader!.startsWith("http") && !lastLocationHeader!.startsWith("https")) {
+          if (!lastLocationHeader!.startsWith("http") &&
+              !lastLocationHeader!.startsWith("https")) {
             return true;
           }
-          return lastLocationHeader!.startsWith(tenantConfiguration.postLogoutUri.toString());
+          return lastLocationHeader!
+              .startsWith(tenantConfiguration.postLogoutUri.toString());
         },
       );
-      if (tenantConfiguration.postLogoutUri.toString().toLowerCase() != lastLocationHeader) {
+      if (tenantConfiguration.postLogoutUri.toString().toLowerCase() !=
+          lastLocationHeader) {
         _logging.warn("Logout redirect does not match expected logout URL. "
             "This is likely a misconfiguration of `TenantConfiguration.postLogoutURI`");
       }
@@ -214,7 +227,8 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
             'token': session!.refreshToken,
           },
         );
-      } else if (session!.accessToken != null && session!.accessToken!.isNotEmpty) {
+      } else if (session!.accessToken != null &&
+          session!.accessToken!.isNotEmpty) {
         await _httpClient.sendTokenRequest(
           '${tenantConfiguration.issuer}/oauth2/revoke',
           data: {
@@ -235,8 +249,10 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
 
   /// Handles the entry process.
   @override
-  Future<Map<String, String>> entry([Map<String, String> params = const {}]) async {
-    final entryUri = Uri.parse('${tenantConfiguration.issuer}/provider/flow/entry');
+  Future<Map<String, String>> entry(
+      [Map<String, String> params = const {}]) async {
+    final entryUri =
+        Uri.parse('${tenantConfiguration.issuer}/provider/flow/entry');
 
     final queryParams = <String, String>{
       'client_id': tenantConfiguration.clientId,
@@ -247,14 +263,16 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
     final finalUri = entryUri.replace(queryParameters: queryParams);
 
     try {
-      final response = await _httpClient.followUntil(finalUri.toString(), (HttpResponse httpResponse) {
+      final response = await _httpClient.followUntil(finalUri.toString(),
+          (HttpResponse httpResponse) {
         if (!httpResponse.headers.containsKey('location')) {
           return true;
         }
 
         final redirectUri = Uri.parse(httpResponse.headers['location']!.first);
         return tenantConfiguration.redirectUri.host == redirectUri.host ||
-            (tenantConfiguration.issuer.host == redirectUri.host && redirectUri.path == '/oauth2/error');
+            (tenantConfiguration.issuer.host == redirectUri.host &&
+                redirectUri.path == '/oauth2/error');
       });
 
       if (response.responseCode == 400) {
@@ -279,7 +297,9 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
 
       final redirectUri = Uri.parse(response.headers['location']!.first);
 
-      if (!redirectUri.toString().startsWith(tenantConfiguration.redirectUri.toString())) {
+      if (!redirectUri
+          .toString()
+          .startsWith(tenantConfiguration.redirectUri.toString())) {
         throw OIDCError('OIDC Error', 'Invalid redirect URI');
       }
 
@@ -307,7 +327,8 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
       throw OIDCError('OIDC Error', 'Invalid or missing state');
     }
     if (params['error'] != null) {
-      _logging.error('OIDC Error: ${params['error']} ${params['error_description']}');
+      _logging.error(
+          'OIDC Error: ${params['error']} ${params['error_description']}');
       throw OIDCError(params['error']!, params['error_description']!);
     }
     if (params['code'] == null) {
@@ -336,12 +357,15 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
       _logging.error('Invalid nonce');
       throw OIDCError('OIDC Error', 'Invalid nonce');
     }
-    if (sessionProposal.idTokenClaims?.issuer.scheme != tenantConfiguration.issuer.scheme ||
-        sessionProposal.idTokenClaims?.issuer.host != tenantConfiguration.issuer.host) {
+    if (sessionProposal.idTokenClaims?.issuer.scheme !=
+            tenantConfiguration.issuer.scheme ||
+        sessionProposal.idTokenClaims?.issuer.host !=
+            tenantConfiguration.issuer.host) {
       _logging.error('Invalid issuer');
       throw OIDCError('OIDC Error', 'Invalid issuer');
     }
-    if (sessionProposal.idTokenClaims?.audience.first != tenantConfiguration.clientId) {
+    if (sessionProposal.idTokenClaims?.audience.first !=
+        tenantConfiguration.clientId) {
       _logging.error('Invalid audience');
       throw OIDCError('OIDC Error', 'Invalid audience');
     }

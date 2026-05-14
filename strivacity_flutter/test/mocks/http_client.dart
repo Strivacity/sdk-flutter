@@ -16,7 +16,8 @@ class MockHttpClient implements HttpClient {
   NetworkConfiguration get networkConfiguration => NetworkConfiguration();
 
   @override
-  Future<HttpResponse> followUntil(String path, bool Function(HttpResponse p1) predicate) {
+  Future<HttpResponse> followUntil(
+      String path, bool Function(HttpResponse p1) predicate) {
     throw UnimplementedError();
   }
 
@@ -26,7 +27,8 @@ class MockHttpClient implements HttpClient {
   }
 
   @override
-  Future<HttpResponse> post(String path, {Map<String, dynamic>? headers, dynamic data}) {
+  Future<HttpResponse> post(String path,
+      {Map<String, dynamic>? headers, dynamic data}) {
     throw UnimplementedError();
   }
 

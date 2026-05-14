@@ -9,8 +9,9 @@ import '../view_factory.dart';
 
 /// Arguments passed to [LoginPage]
 ///
+/// [optionalOidcParams] is used when starting the login flow from the app instead of via an OIDC request to the SDK
 /// [sessionId] is used by "entry" feature
-/// [optionalOidcParams] during OIDC flow
+/// [language] is used to set the login renderer's language on the login page
 ///
 /// Either may be set - think of it as a union value.
 typedef LoginPageArguments = ({OidcParams? optionalOidcParams, String? sessionId, String? language});

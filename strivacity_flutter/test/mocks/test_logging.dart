@@ -29,5 +29,6 @@ class CapturingLogging implements Logging {
   void info(String body, [Object? exception, StackTrace? stackTrace]) {}
 
   @override
-  void warn(String body, [Object? exception, StackTrace? stackTrace]) => warnMessages.add(body);
+  void warn(String body, [Object? exception, StackTrace? stackTrace]) =>
+      warnMessages.add(body);
 }

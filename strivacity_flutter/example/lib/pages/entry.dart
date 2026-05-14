@@ -48,10 +48,8 @@ class _EntryPageState extends State<EntryPage> {
       }
 
       if (sessionId.isNotEmpty) {
-        final LoginPageArguments args =
-            (optionalOidcParams: null, sessionId: sessionId, language: language);
-        Navigator.of(context)
-            .pushReplacementNamed('/login', arguments: args);
+        final LoginPageArguments args = (optionalOidcParams: null, sessionId: sessionId, language: language);
+        Navigator.of(context).pushReplacementNamed('/login', arguments: args);
       } else {
         Navigator.of(context).pushReplacementNamed('/');
       }

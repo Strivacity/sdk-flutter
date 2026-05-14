@@ -52,7 +52,7 @@ class _InputWidgetState extends State<InputWidget> {
       }
     });
 
-    if(widget.config.validator!.required) {
+    if (widget.config.validator!.required) {
       modifiedLabel = widget.config.label;
     } else {
       modifiedLabel = '${widget.config.label} (Optional)';

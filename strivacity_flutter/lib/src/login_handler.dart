@@ -22,7 +22,8 @@ extension type JsonResponse(JSON _) implements JSON {
 
   String? get screen => this['screen'] as String?;
 
-  Iterable<String> get formIds => [...this['forms']?.map<String>((form) => JsonForm(form).id) ?? []];
+  Iterable<String> get formIds =>
+      [...this['forms']?.map<String>((form) => JsonForm(form).id) ?? []];
 }
 
 extension type JsonForm(JSON _) implements JSON {
@@ -45,7 +46,11 @@ class LoginHandler {
   /// internal last screen state
   _Screen? _lastScreen;
 
-  LoginHandler({required StrivacitySDK sdk, required OidcParams params, required HttpClient httpClient, required Logging logging})
+  LoginHandler(
+      {required StrivacitySDK sdk,
+      required OidcParams params,
+      required HttpClient httpClient,
+      required Logging logging})
       : _logging = logging,
         _sdk = sdk,
         _params = params,
@@ -56,7 +61,8 @@ class LoginHandler {
   /// Starts a new session and returns the session data.
   ///
   /// Throws an [OIDCError] if there is an issue starting the session.
-  Future<Map<String, dynamic>> startSession(String? sessionId, String? language) async {
+  Future<Map<String, dynamic>> startSession(
+      String? sessionId, String? language) async {
     if (language != null) {
       this.language = language;
     }
@@ -70,7 +76,12 @@ class LoginHandler {
     _sdk.state = _generateState();
     var uri = generateAuthorizationUri();
     uri = uri.replace(
-      queryParameters: {...uri.queryParameters, 'state': _sdk.state!.id, 'code_challenge': _sdk.state!.codeChallenge, 'nonce': _sdk.state!.nonce},
+      queryParameters: {
+        ...uri.queryParameters,
+        'state': _sdk.state!.id,
+        'code_challenge': _sdk.state!.codeChallenge,
+        'nonce': _sdk.state!.nonce
+      },
     );
 
     final response = await _httpClient.followUntil(
@@ -82,7 +93,8 @@ class LoginHandler {
 
         final redirectUri = Uri.parse(httpResponse.headers['location']!.first);
         return _sdk.tenantConfiguration.redirectUri.host == redirectUri.host ||
-            (_sdk.tenantConfiguration.issuer.host == redirectUri.host && redirectUri.path == 'oauth2/error');
+            (_sdk.tenantConfiguration.issuer.host == redirectUri.host &&
+                redirectUri.path == 'oauth2/error');
       },
     );
 
@@ -93,11 +105,14 @@ class LoginHandler {
     final redirectUri = Uri.parse(response.headers['location']!.first);
 
     if (redirectUri.queryParameters['error'] != null) {
-      throw OIDCError(redirectUri.queryParameters['error']!, redirectUri.queryParameters['error_description']!);
+      throw OIDCError(redirectUri.queryParameters['error']!,
+          redirectUri.queryParameters['error_description']!);
     }
 
     if (redirectUri.queryParameters['code'] != null) {
-      if (!redirectUri.toString().startsWith(_sdk.tenantConfiguration.redirectUri.toString())) {
+      if (!redirectUri
+          .toString()
+          .startsWith(_sdk.tenantConfiguration.redirectUri.toString())) {
         throw OIDCError('OIDC Error', 'Invalid redirect URI');
       }
 
@@ -130,7 +145,8 @@ class LoginHandler {
 
         final redirectUri = Uri.parse(httpResponse.headers['location']!.first);
         return _sdk.tenantConfiguration.redirectUri.host == redirectUri.host ||
-            (_sdk.tenantConfiguration.issuer.host == redirectUri.host && redirectUri.path == 'oauth2/error');
+            (_sdk.tenantConfiguration.issuer.host == redirectUri.host &&
+                redirectUri.path == 'oauth2/error');
       },
     );
 
@@ -141,7 +157,9 @@ class LoginHandler {
 
     final redirectUri = Uri.parse(response.headers['location']!.first);
 
-    if (!redirectUri.toString().startsWith(_sdk.tenantConfiguration.redirectUri.toString())) {
+    if (!redirectUri
+        .toString()
+        .startsWith(_sdk.tenantConfiguration.redirectUri.toString())) {
       _logging.error('Finalize session failed: Invalid redirect URI');
       throw OIDCError('OIDC Error', 'Invalid redirect URI');
     }
@@ -154,7 +172,8 @@ class LoginHandler {
   /// Returns the response body as a [Map<String, dynamic>].
   ///
   /// Throws a [FallbackError] if there is an issue with the form submission.
-  Future<Map<String, dynamic>> submitForm([String? formId, Map<String, dynamic>? data]) async {
+  Future<Map<String, dynamic>> submitForm(
+      [String? formId, Map<String, dynamic>? data]) async {
     formId = formId != null ? 'form/$formId' : 'init';
     _logging.debug("Submitting form $formId");
     var body = JsonResponse({});
@@ -174,25 +193,33 @@ class LoginHandler {
         } catch (e) {
           rethrow;
         }
-      } else if (body['hostedUrl'] != null && body['forms'] == null && body['messages'] == null) {
+      } else if (body['hostedUrl'] != null &&
+          body['forms'] == null &&
+          body['messages'] == null) {
         _logging.warn('Triggering cloud initiated fallback');
         throw FallbackError(Uri.parse(body['hostedUrl']));
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 400 && e.response?.data != null) {
         body = JsonResponse(e.response!.data);
-      } else if (e.response?.statusCode == 403 || e.response?.data['hostedUrl'] != null) {
-        _logging.warn('Triggering cloud initiated fallback due to error: ${e.message}');
-        throw FallbackError(e.response?.data['hostedUrl'] != null ? Uri.parse(e.response!.data['hostedUrl']) : null);
+      } else if (e.response?.statusCode == 403 ||
+          e.response?.data['hostedUrl'] != null) {
+        _logging.warn(
+            'Triggering cloud initiated fallback due to error: ${e.message}');
+        throw FallbackError(e.response?.data['hostedUrl'] != null
+            ? Uri.parse(e.response!.data['hostedUrl'])
+            : null);
       } else {
         rethrow;
       }
     }
 
     if (body.isScreenMessageUpdate) {
-      _logging.info('Updating screen: `$_lastScreen` with forms: ${body.formIds}. Has messages');
+      _logging.info(
+          'Updating screen: `$_lastScreen` with forms: ${body.formIds}. Has messages');
     } else if (body.hasScreen) {
-      _logging.info('Displaying screen: `${body.screen}` with forms: ${body.formIds}');
+      _logging.info(
+          'Displaying screen: `${body.screen}` with forms: ${body.formIds}');
     }
 
     return body;
@@ -209,13 +236,25 @@ class LoginHandler {
         'redirect_uri': _sdk.tenantConfiguration.redirectUri.toString(),
         'response_type': 'code',
         'response_mode': 'query',
-        'scope': {..._sdk.tenantConfiguration.scopes, ..._params.scopes ?? const []}.join(' '),
+        'scope': {
+          ..._sdk.tenantConfiguration.scopes,
+          ..._params.scopes ?? const []
+        }.join(' '),
         'code_challenge_method': 'S256',
-        'ui_locales': _params.uiLocales.isNotEmpty ? _params.uiLocales.join(' ') : 'en-US',
-        if (_params.prompt?.trim() case final prompt? when prompt.isNotEmpty) 'prompt': prompt,
-        if (_params.acrValues?.nonBlanks case final acrValues? when acrValues.isNotEmpty) 'acr_values': acrValues.join(' '),
-        if (_params.loginHint?.trim() case final loginHint? when loginHint.isNotEmpty) 'login_hint': loginHint,
-        if (_params.audiences?.nonBlanks case final audiences? when audiences.isNotEmpty) 'audience': audiences.join(' '),
+        'ui_locales': _params.uiLocales.isNotEmpty
+            ? _params.uiLocales.join(' ')
+            : 'en-US',
+        if (_params.prompt?.trim() case final prompt? when prompt.isNotEmpty)
+          'prompt': prompt,
+        if (_params.acrValues?.nonBlanks case final acrValues?
+            when acrValues.isNotEmpty)
+          'acr_values': acrValues.join(' '),
+        if (_params.loginHint?.trim() case final loginHint?
+            when loginHint.isNotEmpty)
+          'login_hint': loginHint,
+        if (_params.audiences?.nonBlanks case final audiences?
+            when audiences.isNotEmpty)
+          'audience': audiences.join(' '),
       },
     );
   }
@@ -225,10 +264,15 @@ class LoginHandler {
     final codeVerifier = Crypto.generateRandomString(32);
     final codeChallenge = Crypto.generateCodeChallenge(codeVerifier);
 
-    return OidcState(id: Crypto.generateRandomString(16), nonce: Crypto.generateRandomString(16), codeVerifier: codeVerifier, codeChallenge: codeChallenge);
+    return OidcState(
+        id: Crypto.generateRandomString(16),
+        nonce: Crypto.generateRandomString(16),
+        codeVerifier: codeVerifier,
+        codeChallenge: codeChallenge);
   }
 }
 
 extension on Iterable<String> {
-  Iterable<String> get nonBlanks => where((element) => element.trim().isNotEmpty);
+  Iterable<String> get nonBlanks =>
+      where((element) => element.trim().isNotEmpty);
 }

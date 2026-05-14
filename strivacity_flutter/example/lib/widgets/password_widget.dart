@@ -109,7 +109,8 @@ class _PasswordWidgetState extends State<PasswordWidget> {
           final substring = value.substring(i, i + minNotAllowedSequenceLength);
 
           if ('01234567890'.contains(substring) || '09876543210'.contains(substring)) {
-            errorMessage = 'This field must not contain more than $maxNumericCharacterSequences numeric character sequences';
+            errorMessage =
+                'This field must not contain more than $maxNumericCharacterSequences numeric character sequences';
           }
         }
       }

@@ -12,8 +12,10 @@ class IdTokenClaims {
   final List<String> audience;
 
   IdTokenClaims(this.data)
-      : authenticationTime = DateTime.fromMillisecondsSinceEpoch(data['auth_time'] * 1000),
-        expirationTime = DateTime.fromMillisecondsSinceEpoch(data['exp'] * 1000),
+      : authenticationTime =
+            DateTime.fromMillisecondsSinceEpoch(data['auth_time'] * 1000),
+        expirationTime =
+            DateTime.fromMillisecondsSinceEpoch(data['exp'] * 1000),
         issuedAt = DateTime.fromMillisecondsSinceEpoch(data['iat'] * 1000),
         issuer = Uri.parse(data['iss']),
         nonce = data['nonce'],
@@ -77,7 +79,11 @@ class OidcSession {
   final String idToken;
   IdTokenClaims? idTokenClaims;
 
-  OidcSession({this.accessToken, this.refreshToken, required this.expiration, required this.idToken}) {
+  OidcSession(
+      {this.accessToken,
+      this.refreshToken,
+      required this.expiration,
+      required this.idToken}) {
     idTokenClaims = IdTokenClaims(JWT.decode(idToken));
   }
 

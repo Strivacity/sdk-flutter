@@ -20,7 +20,8 @@ class TenantConfiguration {
     required this.scopes,
   })  : issuer = issuer is Uri ? issuer : Uri.parse(issuer),
         redirectUri = redirectUri is Uri ? redirectUri : Uri.parse(redirectUri),
-        postLogoutUri = postLogoutUri is Uri ? postLogoutUri : Uri.parse(postLogoutUri);
+        postLogoutUri =
+            postLogoutUri is Uri ? postLogoutUri : Uri.parse(postLogoutUri);
 }
 
 class NetworkConfiguration {
@@ -41,16 +42,20 @@ class NetworkConfiguration {
     }
   }
 
-  static Map<CustomHeaderFieldName, String> _validateCustomHeaders(Map<CustomHeaderFieldName, String> headers) {
+  static Map<CustomHeaderFieldName, String> _validateCustomHeaders(
+      Map<CustomHeaderFieldName, String> headers) {
     for (final key in headers.keys) {
       if (key != key.toLowerCase()) {
-        throw ArgumentError('Custom request header "$key" must be lowercase, e.g. `x-sty-my-header`.');
+        throw ArgumentError(
+            'Custom request header "$key" must be lowercase, e.g. `x-sty-my-header`.');
       }
       if (!key.startsWith('x-sty-')) {
-        throw ArgumentError('Custom header "$key" must start with the "x-sty-" prefix.');
+        throw ArgumentError(
+            'Custom header "$key" must start with the "x-sty-" prefix.');
       }
       if (key.trim() == 'x-sty-') {
-        throw ArgumentError('Cannot add "x-sty-" header as it is a reserved header prefix.');
+        throw ArgumentError(
+            'Cannot add "x-sty-" header as it is a reserved header prefix.');
       }
     }
     return Map.unmodifiable(headers);
