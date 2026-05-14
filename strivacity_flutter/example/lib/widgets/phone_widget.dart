@@ -52,7 +52,7 @@ class _PhoneWidgetState extends State<PhoneWidget> {
       }
     });
 
-    if(widget.config.validator!.required) {
+    if (widget.config.validator!.required) {
       modifiedLabel = widget.config.label;
     } else {
       modifiedLabel = '${widget.config.label} (Optional)';

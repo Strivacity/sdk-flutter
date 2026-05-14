@@ -3,7 +3,8 @@ import 'package:flutter/services.dart';
 import 'strivacity_flutter_platform.dart';
 import 'oidc.dart';
 
-const MethodChannel _channel = MethodChannel('strivacity.com/strivacity_flutter');
+const MethodChannel _channel =
+    MethodChannel('strivacity.com/strivacity_flutter');
 
 class MethodChannelStrivacityFlutter extends StrivacityFlutterPlatform {
   @override
@@ -32,8 +33,10 @@ class MethodChannelStrivacityFlutter extends StrivacityFlutterPlatform {
   }
 
   @override
-  Future<void> entry([Map<String, String> params = const {}]) async {
+  Future<Map<String, String>> entry(
+      [Map<String, String> params = const {}]) async {
     await _channel.invokeMethod<void>('entry');
+    return {};
   }
 
   @override

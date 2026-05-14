@@ -230,6 +230,8 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+  String? _language;
+
   void _onLogin(BuildContext context, IdTokenClaims idTokenClaims) {
     // Handle login success state
     // Example: redirect to a profile page
@@ -254,10 +256,12 @@ class _LoginPageState extends State<LoginPage> {
       body: LoginRenderer(
         sdk: widget.sdk,
         viewFactory: CustomViewFactory(),
+        language: _language,
         onLogin: (idTokenClaims) => _onLogin(context, idTokenClaims),
         onError: (e, stackTrace) => _onError(context, e, stackTrace),
         onFallback: (uri) => _onFallback(context, uri),
         onGlobalMessage: (message) => _onGlobalMessage(message),
+        onLanguageChanged: (lang) => setState(() => _language = lang),
       ),
     );
   }
@@ -265,6 +269,41 @@ class _LoginPageState extends State<LoginPage> {
 ```
 
 The `LoginRenderer` widget is responsible for rendering the login UI using the provided `StrivacitySDK` and `CustomViewFactory`. It also handles various events such as login success, errors, fallback URLs, and global messages.
+
+**Language handling** — The SDK defaults the `Accept-Language` header to the device OS locale. Pass an explicit `language` tag (e.g. `'hu-HU'`) to override it. If the Strivacity backend negotiates a different language during the session start, `onLanguageChanged` is called with the new language tag. Store it in state and pass it back via `language` so subsequent sessions use the same language. See the [Translations](https://docs.strivacity.com/docs/translations) page to learn about language precedence implemented by the product.
+
+#### Using the Entry flow
+
+The `entry()` method is used to start a session from a cloud-initiated entry URL. It returns a `Map<String, String>` containing all query parameters from the redirect response, including `session_id` and optionally `language`.
+
+```dart
+Future<void> _handleEntry() async {
+  final entryParams = await sdk.entry({'my_param': 'value'});
+  final sessionId = entryParams['session_id'] ?? '';
+  final language = entryParams['language'];
+
+  if (sessionId.isNotEmpty) {
+    // pass both sessionId and language to LoginRenderer
+    Navigator.of(context).pushNamed(
+      '/login',
+      arguments: (optionalOidcParams: null, sessionId: sessionId, language: language),
+    );
+  }
+}
+```
+
+Pass the returned `sessionId` as the `sessionId` parameter and `language` as the `language` parameter to `LoginRenderer`:
+
+```dart
+LoginRenderer(
+  sdk: sdk,
+  viewFactory: CustomViewFactory(),
+  sessionId: sessionId,
+  language: language,
+  onLogin: (_) { /* ... */ },
+  onLanguageChanged: (lang) => setState(() => _language = lang),
+)
+```
 
 ## Contributing
 

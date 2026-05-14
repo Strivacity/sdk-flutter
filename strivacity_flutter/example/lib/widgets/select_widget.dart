@@ -102,7 +102,8 @@ class _SelectWidgetState extends State<SelectWidget> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.only(top: widget.config.label != null ? Styles.paddingLarge : 0, bottom: Styles.paddingMedium),
+            padding: EdgeInsets.only(
+                top: widget.config.label != null ? Styles.paddingLarge : 0, bottom: Styles.paddingMedium),
             child: Text(
               widget.config.label ?? '',
               style: TextStyle(fontSize: Styles.textSizeMedium, color: Styles.textColor),

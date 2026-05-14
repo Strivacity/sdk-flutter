@@ -97,7 +97,10 @@ class _CheckboxWidgetState extends State<CheckboxWidget> {
               title: widget.config.render.labelType == 'html'
                   ? Html(
                       data: widget.config.label,
-                      style: {'*': Style(fontSize: FontSize(Styles.textSizeMedium), margin: Margins.all(0)), 'a': Styles.linkStyle},
+                      style: {
+                        '*': Style(fontSize: FontSize(Styles.textSizeMedium), margin: Margins.all(0)),
+                        'a': Styles.linkStyle
+                      },
                       onLinkTap: (url, attributes, element) => onLinkTap(url),
                     )
                   : Text(widget.config.label ?? ''),
@@ -133,7 +136,10 @@ class _CheckboxWidgetState extends State<CheckboxWidget> {
           children: [
             Html(
               data: widget.config.label,
-              style: {'*': Style(fontSize: FontSize(Styles.textSizeMedium), margin: Margins.all(0)), 'a': Styles.linkStyle},
+              style: {
+                '*': Style(fontSize: FontSize(Styles.textSizeMedium), margin: Margins.all(0)),
+                'a': Styles.linkStyle
+              },
               onLinkTap: (url, attributes, element) => onLinkTap(url),
             ),
             if (errorMessage != null)

@@ -39,7 +39,8 @@ class Styles {
   static const double buttonMedium = 20;
   static const double spaceBetweenButtons = 20;
 
-  static final Style linkStyle = Style(color: Styles.primaryColor, textDecoration: TextDecoration.none, fontWeight: FontWeight.bold);
+  static final Style linkStyle =
+      Style(color: Styles.primaryColor, textDecoration: TextDecoration.none, fontWeight: FontWeight.bold);
 
   static InputDecoration setInputDecoration([InputDecoration? inputDecoration]) {
     return InputDecoration(

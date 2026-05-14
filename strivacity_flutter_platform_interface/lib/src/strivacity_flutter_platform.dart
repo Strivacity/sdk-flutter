@@ -46,7 +46,7 @@ abstract class StrivacityFlutterPlatform extends PlatformInterface {
   }
 
   /// Handles the entry process.
-  Future<void> entry([Map<String, String> params = const {}]) {
+  Future<Map<String, String>> entry([Map<String, String> params = const {}]) {
     throw UnimplementedError('entry() has not been implemented');
   }
 

@@ -7,28 +7,33 @@ class MockHttpClient implements HttpClient {
   bool initialized = true;
 
   @override
+  String language = '';
+
+  @override
   Dio get dio => throw UnimplementedError();
 
   @override
   NetworkConfiguration get networkConfiguration => NetworkConfiguration();
 
   @override
-  Future<HttpResponse> followUntil(String path, bool Function(HttpResponse p1) predicate) {
+  Future<HttpResponse> followUntil(
+      String path, bool Function(HttpResponse p1) predicate) {
     throw UnimplementedError();
   }
 
   @override
-  Future<HttpResponse> get(String path, [Function(RequestOptions p1)? httpCustomizer]) {
+  Future<HttpResponse> get(String path) {
     throw UnimplementedError();
   }
 
   @override
-  Future<HttpResponse> post(String path, [Function(RequestOptions p1)? httpCustomizer]) {
+  Future<HttpResponse> post(String path,
+      {Map<String, dynamic>? headers, dynamic data}) {
     throw UnimplementedError();
   }
 
   @override
-  Future<HttpResponse> sendTokenRequest(String path, [Function(RequestOptions p1)? httpCustomizer]) {
+  Future<HttpResponse> sendTokenRequest(String path, {dynamic data}) {
     throw UnimplementedError();
   }
 

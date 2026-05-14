@@ -8,6 +8,7 @@ class JWT {
       throw Exception('Invalid JWT');
     }
 
-    return jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
+    return jsonDecode(
+        utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
   }
 }

@@ -9,7 +9,7 @@ class HomePage extends StatelessWidget {
   final _controller = TextEditingController();
 
   void _navigateToLogin(BuildContext context, [OidcParams? params]) {
-    final LoginPageArguments args = (optionalOidcParams: params, sessionId: null);
+    final LoginPageArguments args = (optionalOidcParams: params, sessionId: null, language: null);
     Navigator.of(context).pushReplacementNamed('/login', arguments: args);
   }
 

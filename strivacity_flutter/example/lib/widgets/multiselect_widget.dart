@@ -84,7 +84,8 @@ class _MultiSelectWidgetState extends State<MultiSelectWidget> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.only(top: widget.config.label != null ? Styles.paddingLarge : 0, bottom: Styles.paddingMedium),
+          padding:
+              EdgeInsets.only(top: widget.config.label != null ? Styles.paddingLarge : 0, bottom: Styles.paddingMedium),
           child: Text(
             widget.config.label ?? '',
             style: TextStyle(fontSize: Styles.textSizeMedium, color: Styles.textColor),
@@ -101,7 +102,9 @@ class _MultiSelectWidgetState extends State<MultiSelectWidget> {
                 ),
                 ...option.options.map<Widget>((subOption) {
                   return CheckboxListTile(
-                    value: (widget.loginContext.formContexts[widget.formId]?[widget.config.id] as List<String>?)?.contains(subOption.value) ?? false,
+                    value: (widget.loginContext.formContexts[widget.formId]?[widget.config.id] as List<String>?)
+                            ?.contains(subOption.value) ??
+                        false,
                     onChanged: (selected) => onChanged(subOption.value),
                     title: Text(
                       subOption.label ?? '',
@@ -125,7 +128,9 @@ class _MultiSelectWidgetState extends State<MultiSelectWidget> {
             );
           } else if (option is SelectWidgetOption) {
             return CheckboxListTile(
-              value: (widget.loginContext.formContexts[widget.formId]?[widget.config.id] as List<String>?)?.contains(option.value) ?? false,
+              value: (widget.loginContext.formContexts[widget.formId]?[widget.config.id] as List<String>?)
+                      ?.contains(option.value) ??
+                  false,
               onChanged: (selected) => onChanged(option.value),
               title: Text(
                 option.label ?? '',
