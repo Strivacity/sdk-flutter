@@ -28,12 +28,17 @@ final class DefaultLogging implements Logging {
   void error(String body, [Object? exception, StackTrace? stackTrace]) =>
       _present('ERROR', body, exception, stackTrace);
 
-  void _present(String level, String body,
-      [Object? exception, StackTrace? stackTrace]) {
+  void _present(
+    String level,
+    String body, [
+    Object? exception,
+    StackTrace? stackTrace,
+  ]) {
     debugPrint("[$level] $body");
     if (exception != null) {
       FlutterError.presentError(
-          FlutterErrorDetails(exception: exception, stack: stackTrace));
+        FlutterErrorDetails(exception: exception, stack: stackTrace),
+      );
     }
   }
 }

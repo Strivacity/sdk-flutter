@@ -75,6 +75,10 @@ import 'widgets/select_widget.dart';
 import 'widgets/static_widget.dart';
 import 'widgets/submit_widget.dart';
 import 'widgets/close_widget.dart';
+import 'widgets/passkey_login_widget.dart';
+import 'widgets/passkey_enroll_widget.dart';
+import 'widgets/webauthn_login_widget.dart';
+import 'widgets/webauthn_enroll_widget.dart';
 import 'widgets/container_widget.dart';
 import 'widgets/loading_widget.dart';
 
@@ -142,6 +146,26 @@ class CustomViewFactory implements ViewFactory {
   @override
   Widget getCloseWidget({required Key key, required String formId, required CloseWidgetModel config, required LoginContext loginContext}) {
     return CloseWidget(key: key, formId: formId, config: config, loginContext: loginContext);
+  }
+
+  @override
+  Widget getPasskeyLoginWidget({required Key key, required String formId, required PasskeyLoginWidgetModel config, required LoginContext loginContext}) {
+    return PasskeyLoginWidget(key: key, formId: formId, config: config, loginContext: loginContext);
+  }
+
+  @override
+  Widget getPasskeyEnrollWidget({required Key key, required String formId, required PasskeyEnrollWidgetModel config, required LoginContext loginContext}) {
+    return PasskeyEnrollWidget(key: key, formId: formId, config: config, loginContext: loginContext);
+  }
+
+  @override
+  Widget getWebauthnLoginWidget({required Key key, required String formId, required WebauthnLoginWidgetModel config, required LoginContext loginContext}) {
+    return WebauthnLoginWidget(key: key, formId: formId, config: config, loginContext: loginContext);
+  }
+
+  @override
+  Widget getWebauthnEnrollWidget({required Key key, required String formId, required WebauthnEnrollWidgetModel config, required LoginContext loginContext}) {
+    return WebauthnEnrollWidget(key: key, formId: formId, config: config, loginContext: loginContext);
   }
 
   @override
@@ -304,6 +328,110 @@ LoginRenderer(
   onLanguageChanged: (lang) => setState(() => _language = lang),
 )
 ```
+
+## Passkey Configuration
+
+To enable passkey support in your Flutter application, you need to configure platform-specific settings for both iOS and Android.
+
+### iOS Configuration
+
+Add the associated domain to your `ios/Runner/Runner.entitlements` file:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>webcredentials:your-cluster-domain?mode=developer</string>
+	</array>
+</dict>
+</plist>
+```
+
+Replace `your-cluster-domain` with your Strivacity cluster domain (e.g., `example.strivacity.com`).
+
+**Note:** Remove the `?mode=developer` parameter when deploying to production.
+
+### Android Configuration
+
+**Minimum API level:** Passkey support requires Android API level 29 (Android 10.0) or higher. Ensure your `android/app/build.gradle` sets `minSdkVersion` to at least `29`:
+
+```gradle
+android {
+    defaultConfig {
+        minSdkVersion 29
+    }
+}
+```
+
+Add the Digital Asset Links intent filter to your `android/app/src/main/AndroidManifest.xml` file inside the `<activity>` tag:
+
+```xml
+<!-- Digital Asset Links for Passkey support -->
+<intent-filter android:autoVerify="true">
+    <action android:name="android.intent.action.VIEW" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+    <data android:scheme="https" />
+    <data android:host="your-cluster-domain" />
+</intent-filter>
+```
+
+Replace `your-cluster-domain` with your Strivacity cluster domain (e.g., `example.strivacity.com`).
+
+## Passkey Configuration
+
+To enable passkey support in your Flutter application, you need to configure platform-specific settings for both iOS and Android.
+
+### iOS Configuration
+
+Add the associated domain to your `ios/Runner/Runner.entitlements` file:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>webcredentials:your-cluster-domain?mode=developer</string>
+	</array>
+</dict>
+</plist>
+```
+
+Replace `your-cluster-domain` with your Strivacity cluster domain (e.g., `example.strivacity.com`).
+
+**Note:** Remove the `?mode=developer` parameter when deploying to production.
+
+### Android Configuration
+
+**Minimum API level:** Passkey support requires Android API level 29 (Android 10.0) or higher. Ensure your `android/app/build.gradle` sets `minSdkVersion` to at least `29`:
+
+```gradle
+android {
+    defaultConfig {
+        minSdkVersion 29
+    }
+}
+```
+
+Add the Digital Asset Links intent filter to your `android/app/src/main/AndroidManifest.xml` file inside the `<activity>` tag:
+
+```xml
+<!-- Digital Asset Links for Passkey support -->
+<intent-filter android:autoVerify="true">
+    <action android:name="android.intent.action.VIEW" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+    <data android:scheme="https" />
+    <data android:host="your-cluster-domain" />
+</intent-filter>
+```
+
+Replace `your-cluster-domain` with your Strivacity cluster domain (e.g., `example.strivacity.com`).
 
 ## Contributing
 

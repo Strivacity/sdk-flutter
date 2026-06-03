@@ -64,10 +64,14 @@ void main() {
       expectLater(await sdk.isAuthenticated, false);
       expect(sdk.tenantConfiguration.issuer, Uri.parse('https://example.com'));
       expect(sdk.tenantConfiguration.clientId, 'client_id');
-      expect(sdk.tenantConfiguration.redirectUri,
-          Uri.parse('https://example.com/redirect'));
-      expect(sdk.tenantConfiguration.postLogoutUri,
-          Uri.parse('https://example.com/logout'));
+      expect(
+        sdk.tenantConfiguration.redirectUri,
+        Uri.parse('https://example.com/redirect'),
+      );
+      expect(
+        sdk.tenantConfiguration.postLogoutUri,
+        Uri.parse('https://example.com/logout'),
+      );
     });
 
     test('initializes correctly with networkConfiguration', () async {
@@ -95,10 +99,7 @@ void main() {
     });
 
     test('rejects userAgent shorter than 3 characters', () {
-      expect(
-        () => NetworkConfiguration(userAgent: 'ab'),
-        throwsArgumentError,
-      );
+      expect(() => NetworkConfiguration(userAgent: 'ab'), throwsArgumentError);
     });
 
     test('rejects userAgent shorter than 3 characters after trimming', () {
@@ -109,10 +110,7 @@ void main() {
     });
 
     test('rejects empty userAgent string', () {
-      expect(
-        () => NetworkConfiguration(userAgent: '  '),
-        throwsArgumentError,
-      );
+      expect(() => NetworkConfiguration(userAgent: '  '), throwsArgumentError);
     });
 
     test('accepts empty customRequestHeaders', () {
@@ -134,7 +132,8 @@ void main() {
     test('rejects header with uppercase characters', () {
       expect(
         () => NetworkConfiguration(
-            customRequestHeaders: {'X-Sty-App-Id': 'my-app'}),
+          customRequestHeaders: {'X-Sty-App-Id': 'my-app'},
+        ),
         throwsArgumentError,
       );
     });
@@ -142,7 +141,8 @@ void main() {
     test('rejects header without x-sty- prefix', () {
       expect(
         () => NetworkConfiguration(
-            customRequestHeaders: {'Authorization': 'Bearer token'}),
+          customRequestHeaders: {'Authorization': 'Bearer token'},
+        ),
         throwsArgumentError,
       );
     });
@@ -158,16 +158,16 @@ void main() {
       final config = NetworkConfiguration(
         customRequestHeaders: {'x-sty-foo': 'bar'},
       );
-      expect(() => config.customRequestHeaders['x-sty-new'] = 'value',
-          throwsUnsupportedError);
+      expect(
+        () => config.customRequestHeaders['x-sty-new'] = 'value',
+        throwsUnsupportedError,
+      );
     });
   });
 
   group('HttpClient header injection', () {
     Future<({HttpClient client, List<Map<String, dynamic>> captured})>
-        buildCapturing(
-      NetworkConfiguration config,
-    ) async {
+        buildCapturing(NetworkConfiguration config) async {
       final client = HttpClient(
         logging: TestLogging(),
         networkConfiguration: config,
@@ -175,13 +175,16 @@ void main() {
       );
       await client.initialize();
       final captured = <Map<String, dynamic>>[];
-      client.dio.interceptors.add(InterceptorsWrapper(
-        onRequest: (options, handler) {
-          captured.add(Map<String, dynamic>.from(options.headers));
-          handler.resolve(
-              Response(requestOptions: options, statusCode: 200, data: '{}'));
-        },
-      ));
+      client.dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            captured.add(Map<String, dynamic>.from(options.headers));
+            handler.resolve(
+              Response(requestOptions: options, statusCode: 200, data: '{}'),
+            );
+          },
+        ),
+      );
       return (client: client, captured: captured);
     }
 
@@ -204,7 +207,8 @@ void main() {
     test('two custom x-sty- headers both appear in request', () async {
       final (:client, :captured) = await buildCapturing(
         NetworkConfiguration(
-            customRequestHeaders: {'x-sty-foo': 'bar', 'x-sty-baz': 'qux'}),
+          customRequestHeaders: {'x-sty-foo': 'bar', 'x-sty-baz': 'qux'},
+        ),
       );
       await client.get('https://example.com');
 

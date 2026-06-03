@@ -30,6 +30,10 @@ export 'package:strivacity_flutter_platform_interface/strivacity_flutter_platfor
         StaticWidgetModel,
         SubmitWidgetModel,
         CloseWidgetModel,
+        PasskeyLoginWidgetModel,
+        PasskeyEnrollWidgetModel,
+        WebauthnLoginWidgetModel,
+        WebauthnEnrollWidgetModel,
         BaseWidgetValidator,
         DateWidgetValidator,
         InputWidgetValidator,
@@ -42,4 +46,5 @@ export 'src/login_renderer.dart' show LoginRenderer, LoginContext;
 export 'src/sdk.dart' show StrivacitySDK, NetworkConfigurationExtension;
 export 'src/view_factory.dart' show ViewFactory;
 export 'src/utils/http_client.dart' show HttpResponse;
+export 'src/passkey_service.dart' show PasskeyService, PasskeyException;
 export 'src/logging.dart' show Logging;
