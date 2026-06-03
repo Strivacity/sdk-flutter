@@ -5,6 +5,7 @@ updates:
     directory: strivacity_flutter
     schedule:
       interval: daily
+    open-pull-requests-limit: 0
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
@@ -17,6 +18,7 @@ updates:
     directory: strivacity_flutter/example
     schedule:
       interval: daily
+    open-pull-requests-limit: 0
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
@@ -30,6 +32,7 @@ updates:
     directory: strivacity_flutter_platform_interface
     schedule:
       interval: daily
+    open-pull-requests-limit: 0
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
