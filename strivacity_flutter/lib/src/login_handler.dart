@@ -78,12 +78,16 @@ class LoginHandler {
 
     _sdk.state = _generateState();
     var uri = generateAuthorizationUri();
+    final scopes = {
+      ..._sdk.tenantConfiguration.scopes,
+      ..._params.scopes ?? const [],
+    };
     uri = uri.replace(
       queryParameters: {
         ...uri.queryParameters,
         'state': _sdk.state!.id,
         'code_challenge': _sdk.state!.codeChallenge,
-        'nonce': _sdk.state!.nonce,
+        if (scopes.contains('openid')) 'nonce': _sdk.state!.nonce,
       },
     );
 
