@@ -30,13 +30,18 @@ class LoginContext {
   /// A function to trigger the closing of the login flow.
   void Function() triggerClose = () {};
 
+  /// A function to trigger global messages.
+  void Function(String text)? onGlobalMessage;
+
   /// Creates a new instance of [LoginContext].
   ///
   /// The [submitForm] and [triggerFallback] parameters are required.
-  LoginContext(
-      {required this.submitForm,
-      required this.triggerFallback,
-      this.triggerClose = noop});
+  LoginContext({
+    required this.submitForm,
+    required this.triggerFallback,
+    this.triggerClose = noop,
+    this.onGlobalMessage,
+  });
 
   /// Sets the form state for the given [formId] and [widgetId] with the provided [value].
   void setFormState(String formId, String widgetId, dynamic value) {
@@ -49,6 +54,11 @@ class LoginContext {
 
   /// Sets the message for the given [formId] and [widgetId] with the provided [value].
   void setMessage(String formId, String widgetId, String? value) {
+    if (formId == 'global') {
+      onGlobalMessage?.call(value ?? 'Unknown error');
+      return;
+    }
+
     messageContexts[formId]![widgetId] = value;
   }
 }
@@ -121,17 +131,21 @@ class _LoginRendererState extends State<LoginRenderer> {
 
     _loginHandler = widget.sdk.login(widget.params);
     _loginContext = LoginContext(
-        submitForm: _submitForm,
-        triggerFallback: _triggerFallback,
-        triggerClose: _triggerClose);
+      submitForm: _submitForm,
+      triggerFallback: _triggerFallback,
+      triggerClose: _triggerClose,
+      onGlobalMessage: widget.onGlobalMessage,
+    );
 
     _init();
   }
 
   Future<void> _init() async {
     try {
-      final data =
-          await _loginHandler.startSession(widget.sessionId, widget.language);
+      final data = await _loginHandler.startSession(
+        widget.sessionId,
+        widget.language,
+      );
       final state = LoginFlowState.fromJson(data);
 
       if (_loginHandler.language != widget.language) {
@@ -155,8 +169,9 @@ class _LoginRendererState extends State<LoginRenderer> {
           if (formId == 'global') {
             widget.onGlobalMessage?.call(messages['global']?.text ?? '');
           } else {
-            _loginContext.messageContexts[formId] = messages
-                .map((widgetId, message) => MapEntry(widgetId, message.text));
+            _loginContext.messageContexts[formId] = messages.map(
+              (widgetId, message) => MapEntry(widgetId, message.text),
+            );
           }
         });
 
@@ -186,7 +201,9 @@ class _LoginRendererState extends State<LoginRenderer> {
       });
 
       final data = await _loginHandler.submitForm(
-          formId, _convertFormContext(_loginContext.formContexts[formId]));
+        formId,
+        _convertFormContext(_loginContext.formContexts[formId]),
+      );
 
       if (await widget.sdk.isAuthenticated) {
         widget.onLogin?.call(widget.sdk.idTokenClaims);
@@ -207,8 +224,9 @@ class _LoginRendererState extends State<LoginRenderer> {
           if (id == 'global') {
             widget.onGlobalMessage?.call(messages['global']?.text ?? '');
           } else {
-            _loginContext.messageContexts[id] = messages
-                .map((widgetId, message) => MapEntry(widgetId, message.text));
+            _loginContext.messageContexts[id] = messages.map(
+              (widgetId, message) => MapEntry(widgetId, message.text),
+            );
           }
         });
 
@@ -251,8 +269,9 @@ class _LoginRendererState extends State<LoginRenderer> {
         BaseWidgetModel? w;
 
         try {
-          f = _loginContext.state.forms
-              ?.firstWhere((form) => form.id == item['formId']);
+          f = _loginContext.state.forms?.firstWhere(
+            (form) => form.id == item['formId'],
+          );
           w = f?.widgets.firstWhere((widget) => widget.id == item['widgetId'])
               as BaseWidgetModel?;
         } catch (e) {
@@ -261,7 +280,9 @@ class _LoginRendererState extends State<LoginRenderer> {
 
         if (f == null || w == null) {
           _triggerFallback(
-              _loginContext.state.hostedUrl!, 'Form or widget not found');
+            _loginContext.state.hostedUrl!,
+            'Form or widget not found',
+          );
           return Text('');
         }
 
@@ -275,16 +296,18 @@ class _LoginRendererState extends State<LoginRenderer> {
             );
           case 'date':
             return widget.viewFactory.getDateWidget(
-                key: Key('${f.id}|${w.id}'),
-                formId: f.id,
-                loginContext: _loginContext,
-                config: w as DateWidgetModel);
+              key: Key('${f.id}|${w.id}'),
+              formId: f.id,
+              loginContext: _loginContext,
+              config: w as DateWidgetModel,
+            );
           case 'input':
             return widget.viewFactory.getInputWidget(
-                key: Key('${f.id}|${w.id}'),
-                formId: f.id,
-                loginContext: _loginContext,
-                config: w as InputWidgetModel);
+              key: Key('${f.id}|${w.id}'),
+              formId: f.id,
+              loginContext: _loginContext,
+              config: w as InputWidgetModel,
+            );
           case 'multiSelect':
             return widget.viewFactory.getMultiSelectWidget(
               key: Key('${f.id}|${w.id}'),
@@ -308,44 +331,83 @@ class _LoginRendererState extends State<LoginRenderer> {
             );
           case 'phone':
             return widget.viewFactory.getPhoneWidget(
-                key: Key('${f.id}|${w.id}'),
-                formId: f.id,
-                loginContext: _loginContext,
-                config: w as PhoneWidgetModel);
+              key: Key('${f.id}|${w.id}'),
+              formId: f.id,
+              loginContext: _loginContext,
+              config: w as PhoneWidgetModel,
+            );
           case 'select':
             return widget.viewFactory.getSelectWidget(
-                key: Key('${f.id}|${w.id}'),
-                formId: f.id,
-                loginContext: _loginContext,
-                config: w as SelectWidgetModel);
+              key: Key('${f.id}|${w.id}'),
+              formId: f.id,
+              loginContext: _loginContext,
+              config: w as SelectWidgetModel,
+            );
           case 'submit':
             return widget.viewFactory.getSubmitWidget(
-                key: Key('${f.id}|${w.id}'),
-                formId: f.id,
-                loginContext: _loginContext,
-                config: w as SubmitWidgetModel);
+              key: Key('${f.id}|${w.id}'),
+              formId: f.id,
+              loginContext: _loginContext,
+              config: w as SubmitWidgetModel,
+            );
+          case 'passkeyLogin':
+            return widget.viewFactory.getPasskeyLoginWidget(
+              key: Key('${f.id}|${w.id}'),
+              formId: f.id,
+              loginContext: _loginContext,
+              config: w as PasskeyLoginWidgetModel,
+            );
+          case 'passkeyEnroll':
+            return widget.viewFactory.getPasskeyEnrollWidget(
+              key: Key('${f.id}|${w.id}'),
+              formId: f.id,
+              loginContext: _loginContext,
+              config: w as PasskeyEnrollWidgetModel,
+            );
+          case 'webauthnLogin':
+            return widget.viewFactory.getWebauthnLoginWidget(
+              key: Key('${f.id}|${w.id}'),
+              formId: f.id,
+              loginContext: _loginContext,
+              config: w as WebauthnLoginWidgetModel,
+            );
+          case 'webauthnEnroll':
+            return widget.viewFactory.getWebauthnEnrollWidget(
+              key: Key('${f.id}|${w.id}'),
+              formId: f.id,
+              loginContext: _loginContext,
+              config: w as WebauthnEnrollWidgetModel,
+            );
           case 'close':
             return widget.viewFactory.getCloseWidget(
-                key: Key('${f.id}|${w.id}'),
-                formId: f.id,
-                loginContext: _loginContext,
-                config: w as CloseWidgetModel);
+              key: Key('${f.id}|${w.id}'),
+              formId: f.id,
+              loginContext: _loginContext,
+              config: w as CloseWidgetModel,
+            );
           case 'static':
             return widget.viewFactory.getStaticWidget(
-                key: Key('${f.id}|${w.id}'), config: w as StaticWidgetModel);
+              key: Key('${f.id}|${w.id}'),
+              config: w as StaticWidgetModel,
+            );
           default:
-            _triggerFallback(_loginContext.state.hostedUrl!,
-                'Unknown widget type: ${w.type}');
+            _triggerFallback(
+              _loginContext.state.hostedUrl!,
+              'Unknown widget type: ${w.type}',
+            );
             return Text('');
         }
       } else if (item['type'] == 'vertical' || item['type'] == 'horizontal') {
         return widget.viewFactory.getLayoutWidget(
-            key: UniqueKey(),
-            type: item['type'],
-            children: _renderComponents(item['items']));
+          key: UniqueKey(),
+          type: item['type'],
+          children: _renderComponents(item['items']),
+        );
       } else {
-        _triggerFallback(_loginContext.state.hostedUrl!,
-            'Unknown item type: ${item['type']}');
+        _triggerFallback(
+          _loginContext.state.hostedUrl!,
+          'Unknown item type: ${item['type']}',
+        );
         return Text('');
       }
     }).toList();
@@ -360,13 +422,17 @@ class _LoginRendererState extends State<LoginRenderer> {
     }
 
     widget.onFallback?.call(
-        e.uri ?? Uri.parse(_loginContext.state.hostedUrl!), e.toString());
+      e.uri ?? Uri.parse(_loginContext.state.hostedUrl!),
+      e.toString(),
+    );
   }
 
   void _onError(dynamic e, dynamic stackTrace) {
     if (_loginContext.state.hostedUrl != null && widget.onFallback != null) {
-      widget.onFallback
-          ?.call(Uri.parse(_loginContext.state.hostedUrl!), e.toString());
+      widget.onFallback?.call(
+        Uri.parse(_loginContext.state.hostedUrl!),
+        e.toString(),
+      );
     } else {
       widget.onError?.call(e, stackTrace);
     }
@@ -401,7 +467,9 @@ class _LoginRendererState extends State<LoginRenderer> {
       body: _initialized
           ? widget.viewFactory.getContainerWidget(
               children: _renderComponents(
-                  _loginContext.state.layout?.items ?? <dynamic>[]))
+                _loginContext.state.layout?.items ?? <dynamic>[],
+              ),
+            )
           : widget.viewFactory.getLoadingWidget(),
     );
   }

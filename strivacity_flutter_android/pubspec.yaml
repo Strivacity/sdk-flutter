@@ -1,0 +1,30 @@
+name: strivacity_flutter_android
+description: "Android implementation of the strivacity_flutter plugin."
+version: 1.0.0
+homepage: https://github.com/Strivacity/sdk-flutter
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  strivacity_flutter_platform_interface: ^1.0.0
+
+dependency_overrides:
+  strivacity_flutter_platform_interface:
+    path: ../strivacity_flutter_platform_interface
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    implements: strivacity_flutter
+    platforms:
+      android:
+        package: com.strivacity.flutter.android
+        pluginClass: StrivacityFlutterAndroidPlugin

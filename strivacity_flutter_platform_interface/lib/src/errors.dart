@@ -15,3 +15,14 @@ class FallbackError implements Exception {
 
   FallbackError([this.uri]);
 }
+
+class PasskeyException implements Exception {
+  final String message;
+  final String? code;
+  final dynamic details;
+
+  PasskeyException(this.message, {this.code, this.details});
+
+  @override
+  String toString() => 'PasskeyException: $message (code: $code)';
+}

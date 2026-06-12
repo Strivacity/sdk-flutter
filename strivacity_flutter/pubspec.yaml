@@ -11,6 +11,8 @@ dependencies:
   flutter:
     sdk: flutter
   strivacity_flutter_platform_interface: ^1.0.0
+  strivacity_flutter_android: ^1.0.0
+  strivacity_flutter_ios: ^1.0.0
   crypto: ^3.0.7
   cookie_jar: ^4.0.9
   dio: ^5.9.2
@@ -21,6 +23,10 @@ dependencies:
 dependency_overrides:
   strivacity_flutter_platform_interface:
     path: ../strivacity_flutter_platform_interface
+  strivacity_flutter_android:
+    path: ../strivacity_flutter_android
+  strivacity_flutter_ios:
+    path: ../strivacity_flutter_ios
   path_provider_android: ">=2.2.0 <2.3.0"
   path_provider_foundation: ">=2.4.0 <2.6.0"
 

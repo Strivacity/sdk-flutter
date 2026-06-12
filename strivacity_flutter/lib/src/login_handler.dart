@@ -22,8 +22,9 @@ extension type JsonResponse(JSON _) implements JSON {
 
   String? get screen => this['screen'] as String?;
 
-  Iterable<String> get formIds =>
-      [...this['forms']?.map<String>((form) => JsonForm(form).id) ?? []];
+  Iterable<String> get formIds => [
+        ...this['forms']?.map<String>((form) => JsonForm(form).id) ?? [],
+      ];
 }
 
 extension type JsonForm(JSON _) implements JSON {
@@ -46,12 +47,12 @@ class LoginHandler {
   /// internal last screen state
   _Screen? _lastScreen;
 
-  LoginHandler(
-      {required StrivacitySDK sdk,
-      required OidcParams params,
-      required HttpClient httpClient,
-      required Logging logging})
-      : _logging = logging,
+  LoginHandler({
+    required StrivacitySDK sdk,
+    required OidcParams params,
+    required HttpClient httpClient,
+    required Logging logging,
+  })  : _logging = logging,
         _sdk = sdk,
         _params = params,
         _httpClient = httpClient {
@@ -62,7 +63,9 @@ class LoginHandler {
   ///
   /// Throws an [OIDCError] if there is an issue starting the session.
   Future<Map<String, dynamic>> startSession(
-      String? sessionId, String? language) async {
+    String? sessionId,
+    String? language,
+  ) async {
     if (language != null) {
       this.language = language;
     }
@@ -80,23 +83,22 @@ class LoginHandler {
         ...uri.queryParameters,
         'state': _sdk.state!.id,
         'code_challenge': _sdk.state!.codeChallenge,
-        'nonce': _sdk.state!.nonce
+        'nonce': _sdk.state!.nonce,
       },
     );
 
-    final response = await _httpClient.followUntil(
-      uri.toString(),
-      (HttpResponse httpResponse) {
-        if (!httpResponse.headers.containsKey('location')) {
-          return true;
-        }
+    final response = await _httpClient.followUntil(uri.toString(), (
+      HttpResponse httpResponse,
+    ) {
+      if (!httpResponse.headers.containsKey('location')) {
+        return true;
+      }
 
-        final redirectUri = Uri.parse(httpResponse.headers['location']!.first);
-        return _sdk.tenantConfiguration.redirectUri.host == redirectUri.host ||
-            (_sdk.tenantConfiguration.issuer.host == redirectUri.host &&
-                redirectUri.path == 'oauth2/error');
-      },
-    );
+      final redirectUri = Uri.parse(httpResponse.headers['location']!.first);
+      return _sdk.tenantConfiguration.redirectUri.host == redirectUri.host ||
+          (_sdk.tenantConfiguration.issuer.host == redirectUri.host &&
+              redirectUri.path == 'oauth2/error');
+    });
 
     if (response.headers['location'] == null) {
       throw OIDCError('OIDC Error', response.body);
@@ -105,14 +107,16 @@ class LoginHandler {
     final redirectUri = Uri.parse(response.headers['location']!.first);
 
     if (redirectUri.queryParameters['error'] != null) {
-      throw OIDCError(redirectUri.queryParameters['error']!,
-          redirectUri.queryParameters['error_description']!);
+      throw OIDCError(
+        redirectUri.queryParameters['error']!,
+        redirectUri.queryParameters['error_description']!,
+      );
     }
 
     if (redirectUri.queryParameters['code'] != null) {
-      if (!redirectUri
-          .toString()
-          .startsWith(_sdk.tenantConfiguration.redirectUri.toString())) {
+      if (!redirectUri.toString().startsWith(
+            _sdk.tenantConfiguration.redirectUri.toString(),
+          )) {
         throw OIDCError('OIDC Error', 'Invalid redirect URI');
       }
 
@@ -136,19 +140,18 @@ class LoginHandler {
   ///
   /// Throws an [OIDCError] if there is an issue finalizing the session.
   Future<void> finalizeSession(String finalizeUrl) async {
-    final response = await _httpClient.followUntil(
-      finalizeUrl,
-      (HttpResponse httpResponse) {
-        if (!httpResponse.headers.containsKey('location')) {
-          return true;
-        }
+    final response = await _httpClient.followUntil(finalizeUrl, (
+      HttpResponse httpResponse,
+    ) {
+      if (!httpResponse.headers.containsKey('location')) {
+        return true;
+      }
 
-        final redirectUri = Uri.parse(httpResponse.headers['location']!.first);
-        return _sdk.tenantConfiguration.redirectUri.host == redirectUri.host ||
-            (_sdk.tenantConfiguration.issuer.host == redirectUri.host &&
-                redirectUri.path == 'oauth2/error');
-      },
-    );
+      final redirectUri = Uri.parse(httpResponse.headers['location']!.first);
+      return _sdk.tenantConfiguration.redirectUri.host == redirectUri.host ||
+          (_sdk.tenantConfiguration.issuer.host == redirectUri.host &&
+              redirectUri.path == 'oauth2/error');
+    });
 
     if (response.headers['location'] == null) {
       _logging.error('Finalize session failed: No location header in response');
@@ -157,9 +160,9 @@ class LoginHandler {
 
     final redirectUri = Uri.parse(response.headers['location']!.first);
 
-    if (!redirectUri
-        .toString()
-        .startsWith(_sdk.tenantConfiguration.redirectUri.toString())) {
+    if (!redirectUri.toString().startsWith(
+          _sdk.tenantConfiguration.redirectUri.toString(),
+        )) {
       _logging.error('Finalize session failed: Invalid redirect URI');
       throw OIDCError('OIDC Error', 'Invalid redirect URI');
     }
@@ -172,8 +175,10 @@ class LoginHandler {
   /// Returns the response body as a [Map<String, dynamic>].
   ///
   /// Throws a [FallbackError] if there is an issue with the form submission.
-  Future<Map<String, dynamic>> submitForm(
-      [String? formId, Map<String, dynamic>? data]) async {
+  Future<Map<String, dynamic>> submitForm([
+    String? formId,
+    Map<String, dynamic>? data,
+  ]) async {
     formId = formId != null ? 'form/$formId' : 'init';
     _logging.debug("Submitting form $formId");
     var body = JsonResponse({});
@@ -205,10 +210,13 @@ class LoginHandler {
       } else if (e.response?.statusCode == 403 ||
           e.response?.data['hostedUrl'] != null) {
         _logging.warn(
-            'Triggering cloud initiated fallback due to error: ${e.message}');
-        throw FallbackError(e.response?.data['hostedUrl'] != null
-            ? Uri.parse(e.response!.data['hostedUrl'])
-            : null);
+          'Triggering cloud initiated fallback due to error: ${e.message}',
+        );
+        throw FallbackError(
+          e.response?.data['hostedUrl'] != null
+              ? Uri.parse(e.response!.data['hostedUrl'])
+              : null,
+        );
       } else {
         rethrow;
       }
@@ -216,10 +224,12 @@ class LoginHandler {
 
     if (body.isScreenMessageUpdate) {
       _logging.info(
-          'Updating screen: `$_lastScreen` with forms: ${body.formIds}. Has messages');
+        'Updating screen: `$_lastScreen` with forms: ${body.formIds}. Has messages',
+      );
     } else if (body.hasScreen) {
       _logging.info(
-          'Displaying screen: `${body.screen}` with forms: ${body.formIds}');
+        'Displaying screen: `${body.screen}` with forms: ${body.formIds}',
+      );
     }
 
     return body;
@@ -238,7 +248,7 @@ class LoginHandler {
         'response_mode': 'query',
         'scope': {
           ..._sdk.tenantConfiguration.scopes,
-          ..._params.scopes ?? const []
+          ..._params.scopes ?? const [],
         }.join(' '),
         'code_challenge_method': 'S256',
         'ui_locales': _params.uiLocales.isNotEmpty
@@ -265,10 +275,11 @@ class LoginHandler {
     final codeChallenge = Crypto.generateCodeChallenge(codeVerifier);
 
     return OidcState(
-        id: Crypto.generateRandomString(16),
-        nonce: Crypto.generateRandomString(16),
-        codeVerifier: codeVerifier,
-        codeChallenge: codeChallenge);
+      id: Crypto.generateRandomString(16),
+      nonce: Crypto.generateRandomString(16),
+      codeVerifier: codeVerifier,
+      codeChallenge: codeChallenge,
+    );
   }
 }
 
