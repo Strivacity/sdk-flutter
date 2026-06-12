@@ -155,6 +155,11 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
   @override
   Future<void> logout() async {
     _logging.debug("Logout initiated");
+
+    session = null;
+    await _storage.remove(STORE_KEY);
+    _logging.debug("Profile removed from storage");
+
     if (session?.idToken == null) {
       return;
     }
@@ -196,9 +201,6 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
     } catch (e) {
       // ignored
     } finally {
-      session = null;
-      await _storage.remove(STORE_KEY);
-      _logging.debug("Profile removed from storage");
       _logging.info("User was logged out");
     }
   }
@@ -388,21 +390,20 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
 
     final sessionProposal = OidcSession.fromOidcResponse(response.body);
 
-    if (sessionProposal.idTokenClaims?.nonce != state!.nonce) {
-      _logging.error('Invalid nonce');
-      throw OIDCError('OIDC Error', 'Invalid nonce');
-    }
-    if (sessionProposal.idTokenClaims?.issuer.scheme !=
-            tenantConfiguration.issuer.scheme ||
-        sessionProposal.idTokenClaims?.issuer.host !=
-            tenantConfiguration.issuer.host) {
-      _logging.error('Invalid issuer');
-      throw OIDCError('OIDC Error', 'Invalid issuer');
-    }
-    if (sessionProposal.idTokenClaims?.audience.first !=
-        tenantConfiguration.clientId) {
-      _logging.error('Invalid audience');
-      throw OIDCError('OIDC Error', 'Invalid audience');
+    if (sessionProposal.idTokenClaims != null) {
+      if (sessionProposal.idTokenClaims!.nonce != state!.nonce) {
+        _logging.error('Invalid nonce');
+        throw OIDCError('OIDC Error', 'Invalid nonce');
+      }
+      if (sessionProposal.idTokenClaims!.issuer.scheme != tenantConfiguration.issuer.scheme ||
+          sessionProposal.idTokenClaims!.issuer.host != tenantConfiguration.issuer.host) {
+        _logging.error('Invalid issuer');
+        throw OIDCError('OIDC Error', 'Invalid issuer');
+      }
+      if (sessionProposal.idTokenClaims!.audience.first != tenantConfiguration.clientId) {
+        _logging.error('Invalid audience');
+        throw OIDCError('OIDC Error', 'Invalid audience');
+      }
     }
 
     await _storage.put(STORE_KEY, jsonEncode(sessionProposal.toJson()));
