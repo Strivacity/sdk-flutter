@@ -152,6 +152,7 @@ class HttpClient {
       method: 'POST',
       headers: {'Content-Type': 'application/x-www-form-urlencoded'},
       followRedirects: false,
+      validateStatus: (status) => true,
       data: data,
     );
 

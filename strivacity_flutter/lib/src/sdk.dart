@@ -4,6 +4,7 @@ import 'package:meta/meta.dart';
 import 'package:strivacity_flutter_platform_interface/strivacity_flutter_platform_interface.dart';
 import 'package:strivacity_flutter/src/sdk_version.dart';
 
+import 'exceptions/oidc_exception.dart';
 import 'login_handler.dart';
 import 'utils/http_client.dart';
 import 'logging.dart';
@@ -81,8 +82,12 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
         if (refreshToken != null && accessTokenExpired) {
           await refresh();
         }
+      } on OidcException {
+        // Session already cleared in refresh(); surface as unauthenticated.
+        _isAuthenticated = null;
+        return false;
       } catch (e) {
-        // ignored
+        // Non-OIDC errors (network, etc.) are silently ignored.
       }
 
       await Future.delayed(Duration(milliseconds: 10));
@@ -214,6 +219,21 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
         'refresh_token': session!.refreshToken,
       },
     );
+
+    if (response.responseCode == 400) {
+      final data = response.body is Map ? response.body as Map : {};
+      final error = (data['error'] as String?) ?? 'unknown_error';
+      final errorDescription =
+          (data['error_description'] as String?) ?? '';
+
+      session = null;
+      await _storage.remove(STORE_KEY);
+
+      _logging.error(
+        'Token refresh failed — error: $error, description: "$errorDescription", session cleared',
+      );
+      throw OidcException(error: error, errorDescription: errorDescription);
+    }
 
     session = OidcSession.fromOidcResponse(response.body);
 

@@ -7,6 +7,7 @@ import 'package:strivacity_flutter/src/sdk_version.dart';
 import 'package:strivacity_flutter/src/utils/http_client.dart';
 import 'package:strivacity_flutter/strivacity_flutter.dart';
 
+import 'mocks/http_client.dart';
 import 'mocks/sdk_storage.dart';
 import 'mocks/test_logging.dart';
 
@@ -131,8 +132,7 @@ void main() {
 
     test('rejects header with uppercase characters', () {
       expect(
-        () => NetworkConfiguration(
-          customRequestHeaders: {'X-Sty-App-Id': 'my-app'},
+        () => NetworkConfiguration(customRequestHeaders: {'X-Sty-App-Id': 'my-app'},
         ),
         throwsArgumentError,
       );
@@ -140,8 +140,7 @@ void main() {
 
     test('rejects header without x-sty- prefix', () {
       expect(
-        () => NetworkConfiguration(
-          customRequestHeaders: {'Authorization': 'Bearer token'},
+        () => NetworkConfiguration(customRequestHeaders: {'Authorization': 'Bearer token'},
         ),
         throwsArgumentError,
       );
@@ -158,16 +157,13 @@ void main() {
       final config = NetworkConfiguration(
         customRequestHeaders: {'x-sty-foo': 'bar'},
       );
-      expect(
-        () => config.customRequestHeaders['x-sty-new'] = 'value',
-        throwsUnsupportedError,
+      expect(() => config.customRequestHeaders['x-sty-new'] = 'value', throwsUnsupportedError,
       );
     });
   });
 
   group('HttpClient header injection', () {
-    Future<({HttpClient client, List<Map<String, dynamic>> captured})>
-        buildCapturing(NetworkConfiguration config) async {
+    Future<({HttpClient client, List<Map<String, dynamic>> captured})> buildCapturing(NetworkConfiguration config) async {
       final client = HttpClient(
         logging: TestLogging(),
         networkConfiguration: config,
@@ -179,8 +175,7 @@ void main() {
         InterceptorsWrapper(
           onRequest: (options, handler) {
             captured.add(Map<String, dynamic>.from(options.headers));
-            handler.resolve(
-              Response(requestOptions: options, statusCode: 200, data: '{}'),
+            handler.resolve(Response(requestOptions: options, statusCode: 200, data: '{}'),
             );
           },
         ),
@@ -206,8 +201,7 @@ void main() {
 
     test('two custom x-sty- headers both appear in request', () async {
       final (:client, :captured) = await buildCapturing(
-        NetworkConfiguration(
-          customRequestHeaders: {'x-sty-foo': 'bar', 'x-sty-baz': 'qux'},
+        NetworkConfiguration(customRequestHeaders: {'x-sty-foo': 'bar', 'x-sty-baz': 'qux'},
         ),
       );
       await client.get('https://example.com');
@@ -255,4 +249,143 @@ void main() {
       expect(config.customRequestHeaders['x-sty-sdk-version'], packageVersion);
     });
   });
+
+  group('refresh', () {
+    StrivacitySDK buildSdk({
+      required MockSDKStorage storage,
+      required HttpClient httpClient,
+      OidcSession? session,
+    }) {
+      return StrivacitySDK(
+        tenantConfiguration: tenantConfiguration,
+        storage: storage,
+        session: session,
+        logging: TestLogging(),
+        httpClient: httpClient,
+      );
+    }
+
+    OidcSession expiredSession() => fakeSession(
+          expiration: DateTime.now().subtract(const Duration(hours: 1)),
+        );
+
+    test('throws OidcException on 400 with parsed error fields', () async {
+      final client = _TokenHttpClient(HttpResponse(
+        {'error': 'invalid_grant', 'error_description': 'Refresh token has been revoked'},
+        400,
+        {},
+      ));
+      final sdk = buildSdk(
+        storage: mockStorage,
+        httpClient: client,
+        session: expiredSession(),
+      );
+
+      expect(
+        () => sdk.refresh(),
+        throwsA(
+          isA<OidcException>()
+              .having((e) => e.error, 'error', 'invalid_grant')
+              .having((e) => e.errorDescription, 'errorDescription', 'Refresh token has been revoked'),
+        ),
+      );
+    });
+
+    test('clears session and storage on 400', () async {
+      var removeCalled = false;
+      final trackingStorage = _TrackingStorage(onRemove: () => removeCalled = true);
+      final client = _TokenHttpClient(HttpResponse(
+        {'error': 'invalid_grant', 'error_description': 'Token revoked'},
+        400,
+        {},
+      ));
+      final sdk = buildSdk(
+        storage: trackingStorage,
+        httpClient: client,
+        session: expiredSession(),
+      );
+
+      try {
+        await sdk.refresh();
+      } on OidcException {
+        // expected
+      }
+
+      expect(sdk.session, isNull);
+      expect(removeCalled, isTrue);
+    });
+
+    test('isAuthenticated returns false and does not rethrow on 400', () async {
+      final client = _TokenHttpClient(HttpResponse(
+        {'error': 'invalid_grant', 'error_description': 'Token revoked'},
+        400,
+        {},
+      ));
+      final sdk = buildSdk(
+        storage: mockStorage,
+        httpClient: client,
+        session: expiredSession(),
+      );
+
+      expect(await sdk.isAuthenticated, false);
+    });
+
+    test('does not clear session on 200 success', () async {
+      final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      final claims = <String, dynamic>{
+        'sub': 'test-user',
+        'iss': 'https://example.com',
+        'aud': ['client_id'],
+        'nonce': 'test-nonce',
+        'iat': now,
+        'exp': now + 3600,
+        'auth_time': now,
+      };
+      final header = base64Url.encode(utf8.encode('{"alg":"none","typ":"JWT"}'));
+      final payload = base64Url.encode(utf8.encode(jsonEncode(claims)));
+      final idToken = '$header.$payload.fake';
+
+      final tokenBody = {
+        'access_token': 'new-access-token',
+        'refresh_token': 'new-refresh-token',
+        'id_token': idToken,
+        'expires_in': 3600,
+      };
+
+      final client = _TokenHttpClient(HttpResponse(tokenBody, 200, const {}));
+      final sdk = buildSdk(
+        storage: mockStorage,
+        httpClient: client,
+        session: expiredSession(),
+      );
+
+      await sdk.refresh();
+
+      expect(sdk.session, isNotNull);
+      expect(sdk.accessToken, 'new-access-token');
+    });
+  });
+}
+
+/// HttpClient stub that returns a fixed response from [sendTokenRequest].
+class _TokenHttpClient extends MockHttpClient {
+  final HttpResponse _response;
+
+  _TokenHttpClient(this._response);
+
+  @override
+  Future<HttpResponse> sendTokenRequest(String path, {dynamic data}) async => _response;
+}
+
+/// MockSDKStorage that fires [onRemove] when [remove] is called.
+class _TrackingStorage extends MockSDKStorage {
+  final void Function() onRemove;
+
+  _TrackingStorage({required this.onRemove});
+
+  @override
+  Future<void> remove(String key) {
+    onRemove();
+    return super.remove(key);
+  }
 }
