@@ -45,8 +45,9 @@ class _DateWidgetState extends State<DateWidget> {
   void initState() {
     super.initState();
 
-    if (widget.config.value != null) {
+    if (widget.config.value != null && widget.config.value!.isNotEmpty) {
       controller.text = widget.config.value!;
+      widget.loginContext.setFormState(widget.formId, widget.config.id, widget.config.value!);
     }
 
     focusNode.addListener(() {
