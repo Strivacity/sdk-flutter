@@ -71,7 +71,8 @@ class _MyAppState extends State<MyApp> {
         _nav.currentState!.popUntil((r) => r.isFirst);
 
         if (uri.queryParameters['session_id'] != null) {
-          _nav.currentState!.pushReplacementNamed('/login', arguments: uri.queryParameters);
+          final args = LoginPageArgumentUriFactory.createFrom(uri);
+          _nav.currentState!.pushReplacementNamed('/login', arguments: args);
         } else if (uri.toString().startsWith('sty://entry')) {
           _nav.currentState!.pushReplacementNamed('/entry', arguments: uri.queryParameters);
         } else {
