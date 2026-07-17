@@ -16,6 +16,12 @@ import '../view_factory.dart';
 /// Either may be set - think of it as a union value.
 typedef LoginPageArguments = ({OidcParams? optionalOidcParams, String? sessionId, String? language});
 
+extension LoginPageArgumentUriFactory on LoginPageArguments {
+  static LoginPageArguments createFrom(Uri uri) {
+    return (sessionId: uri.queryParameters['session_id'], optionalOidcParams: null, language: uri.queryParameters['language']);
+  }
+}
+
 class LoginPage extends StatefulWidget {
   final StrivacitySDK sdk;
 
