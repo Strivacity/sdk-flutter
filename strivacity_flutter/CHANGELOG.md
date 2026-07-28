@@ -1,3 +1,20 @@
+## 1.4.0 (2026-07-28)
+
+### Features
+
+- `NetworkConfiguration` now supports a `customRequestHeaderProvider` callback for
+  per-request header customization, applied with put-if-absent semantics (SDK-set headers
+  are preserved, except `User-Agent` which the provider may always override)
+- added top-level `networkConfigurationWithSdkVersionCustomHeader` helper to attach an
+  `x-sty-sdk-version` header
+
+### Deprecations
+
+- `NetworkConfiguration`'s `userAgent` / `customRequestHeaders` named parameters are
+  deprecated in favor of `customRequestHeaderProvider`
+- `NetworkConfigurationExtension.addSdkVersionCustomHeader()` is deprecated in favor of
+  `networkConfigurationWithSdkVersionCustomHeader`
+
 ## 1.3.0 (2025-11-20)
 
 ### Features

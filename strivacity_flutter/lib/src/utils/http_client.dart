@@ -39,11 +39,33 @@ class HttpClient {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          if (language.trim().isNotEmpty) {
+          // User-Agent defaults to the SDK value; it is the one header a provider is
+          // explicitly allowed to overwrite (see the `isUserAgent` exception below).
+          options.headers['User-Agent'] = 'strivacity-sdk-flutter';
+
+          if (language.isNotEmpty) {
             options.headers['Accept-Language'] = language;
           }
-          options.headers.addAll(networkConfiguration.customRequestHeaders);
-          options.headers['User-Agent'] = networkConfiguration.userAgent;
+
+          final extraHeaders = networkConfiguration.customRequestHeaderProvider(
+            options.uri,
+            options.method,
+            options.data,
+          );
+          extraHeaders.forEach((key, value) {
+            final isUserAgent = key.toLowerCase() == 'user-agent';
+            final alreadySet = options.headers.keys.any(
+              (existing) => existing.toLowerCase() == key.toLowerCase(),
+            );
+            if (!isUserAgent && alreadySet) {
+              logging.debug(
+                'Dropped custom header as it conflicts with SDK set header: $key',
+              );
+              return;
+            }
+            options.headers[key] = value;
+          });
+
           logging.debug('HTTP ${options.method}: ${options.uri.path}');
           return handler.next(options);
         },

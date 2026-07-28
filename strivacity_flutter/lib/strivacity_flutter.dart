@@ -10,6 +10,7 @@ export 'package:strivacity_flutter_platform_interface/strivacity_flutter_platfor
         TenantConfiguration,
         NetworkConfiguration,
         CustomHeaderFieldName,
+        CustomRequestHeaderProvider,
         SDKStorage,
         BaseWidgetModel,
         LayoutWidgetModel,
@@ -43,7 +44,11 @@ export 'package:strivacity_flutter_platform_interface/strivacity_flutter_platfor
 
 export 'src/login_handler.dart' show LoginHandler;
 export 'src/login_renderer.dart' show LoginRenderer, LoginContext;
-export 'src/sdk.dart' show StrivacitySDK, NetworkConfigurationExtension;
+export 'src/sdk.dart'
+    show
+        StrivacitySDK,
+        NetworkConfigurationExtension,
+        networkConfigurationWithSdkVersionCustomHeader;
 export 'src/view_factory.dart' show ViewFactory;
 export 'src/utils/http_client.dart' show HttpResponse;
 export 'src/passkey_service.dart' show PasskeyService, PasskeyException;

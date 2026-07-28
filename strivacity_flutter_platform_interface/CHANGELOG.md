@@ -1,3 +1,15 @@
+## 1.4.0 (2026-07-28)
+
+### Features
+
+- `NetworkConfiguration` now supports a `customRequestHeaderProvider` callback
+  (`CustomRequestHeaderProvider`) invoked fresh before every SDK HTTP request
+
+### Deprecations
+
+- `NetworkConfiguration`'s `userAgent` / `customRequestHeaders` named parameters are
+  deprecated in favor of `customRequestHeaderProvider`
+
 ## 1.3.0 (2025-11-20)
 
 ### Features

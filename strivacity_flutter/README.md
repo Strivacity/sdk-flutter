@@ -213,27 +213,67 @@ class MyApp extends StatelessWidget {
 Pass an optional `NetworkConfiguration` to `StrivacitySDK` to control the HTTP headers sent with every request made by the SDK:
 
 ```dart
+NetworkConfiguration(
+  customRequestHeaderProvider: CustomRequestHeaderProvider?,
+)
+```
+
+> **Migration note:** The older `NetworkConfiguration(userAgent:, customRequestHeaders:)` constructor parameters are deprecated but still available for backward compatibility. See [MIGRATION.md](https://github.com/Strivacity/sdk-flutter/blob/main/strivacity_flutter/MIGRATION.md) for before/after examples.
+
+##### Custom Request Header Provider
+
+**`customRequestHeaderProvider`** is an optional `CustomRequestHeaderProvider` callback invoked fresh before every HTTP request made by the SDK. It receives the request URI, HTTP method, and request body (pre-serialization), and returns a `Map<String, String>` of headers to include.
+
+```dart
+typedef CustomRequestHeaderProvider = Map<CustomHeaderFieldName, String> Function(
+  Uri uri,
+  String method,
+  dynamic requestBody,
+);
+```
+
+> **Note:** The provider uses **put-if-absent semantics** — headers returned by the provider are only applied if the SDK has not already set a header with the same name, with one exception: `User-Agent` may always be overwritten by the provider. If any other conflict is detected, the header is dropped and a debug log message is emitted.
+
+> **Note:** The callback is only invoked for network requests made by the SDK itself. Requests made outside the SDK (e.g. by a browser during a webview-based flow) are not affected.
+
+Headers using the `x-sty-` prefix are forwarded to the Strivacity backend and are accessible inside server-side **Hooks**, allowing server-side logic to act on values passed from the mobile app (e.g. app version, feature flags).
+
+**Example — attaching custom headers:**
+
+```dart
 _sdk = StrivacitySDK(
   tenantConfiguration: TenantConfiguration(...),
   storage: KeychainStorage(),
   networkConfiguration: NetworkConfiguration(
-    userAgent: 'MyApp/1.0.0 (Flutter)',
-    customRequestHeaders: {
+    customRequestHeaderProvider: (uri, method, requestBody) => {
+      'User-Agent': 'MyApp/1.0.0 (Flutter)',
       'x-sty-app-id': 'my-app',
     },
   ),
 );
 ```
 
-**`userAgent`** — overrides the `User-Agent` header value. Useful when you need to identify your app alongside the SDK. Must be at least 3 characters after trimming; an `ArgumentError` is thrown at construction time otherwise.
+##### Adding the SDK version header
 
-**`customRequestHeaders`** — additional headers included in every outgoing request. Keys **must** satisfy all of the following rules:
+Use the top-level `networkConfigurationWithSdkVersionCustomHeader` helper to attach an `x-sty-sdk-version` header with the current SDK version — useful for correlating server-side Hook events with a specific SDK release:
 
-- prefixed with `x-sty-` (e.g. `x-sty-my-header`)
-- entirely **lowercase**
-- not equal to the bare prefix `"x-sty-"` (i.e. must have at least one character after the prefix)
+```dart
+networkConfiguration: NetworkConfiguration(
+  customRequestHeaderProvider: networkConfigurationWithSdkVersionCustomHeader,
+),
+```
 
-Violating any of these rules throws an `ArgumentError` at construction time. Headers carrying the `x-sty-` prefix are forwarded to the Strivacity backend and are accessible inside **Hooks**, allowing server-side logic to act on values passed from the mobile app (e.g. app version, feature flags).
+Compose it with your own headers if needed:
+
+```dart
+networkConfiguration: NetworkConfiguration(
+  customRequestHeaderProvider: (uri, method, requestBody) => {
+    ...networkConfigurationWithSdkVersionCustomHeader(uri, method, requestBody),
+    'x-sty-app-id': 'my-app',
+  },
+),
+```
+
 
 Create a `LoginScreen` widget in the `login_screen.dart` file:
 
