@@ -36,13 +36,14 @@ class _MyAppState extends State<MyApp> {
       redirectUri: dotenv.env['STY_REDIRECT_URI']!,
       postLogoutUri: dotenv.env['STY_POST_LOGOUT_URI']!,
     ),
-    // Optional: override the User-Agent or add custom x-sty- headers.
+    // Optional: override the User-Agent, add custom x-sty- headers, or use any other
+    // header logic.
     // networkConfiguration: NetworkConfiguration(
-    //   userAgent: 'MyApp/1.0.0 (Flutter)',
-    //   customRequestHeaders: {
+    //   customRequestHeaderProvider: (uri, method, body) => {
+    //     'User-Agent': 'MyApp/1.0.0 (Flutter)',
     //     'x-sty-app-id': 'my-example-app',
     //   },
-    // ).addSdkVersionCustomHeader(),
+    // ),
     storage: KeychainStorage(),
   );
   final appLinks = AppLinks();

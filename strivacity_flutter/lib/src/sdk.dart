@@ -10,21 +10,44 @@ import 'utils/http_client.dart';
 import 'logging.dart';
 
 extension NetworkConfigurationExtension on NetworkConfiguration {
-  /// Returns a copy of this NetworkConfiguration with the `x-sty-sdk-version` header set to the current SDK version.
-  /// If the header is already set, it is left unchanged.
+  /// Deprecated: returns a copy of this [NetworkConfiguration] with the
+  /// `x-sty-sdk-version` header composed into its provider.
+  @Deprecated('Use networkConfigurationWithSdkVersionCustomHeader instead')
   NetworkConfiguration addSdkVersionCustomHeader() {
-    if (customRequestHeaders.containsKey('x-sty-sdk-version')) {
-      return this;
-    }
+    final currentProvider = customRequestHeaderProvider;
     return NetworkConfiguration(
-      userAgent: userAgent,
-      customRequestHeaders: {
-        ...customRequestHeaders,
+      customRequestHeaderProvider: (uri, method, requestBody) => {
+        ...currentProvider(uri, method, requestBody),
         'x-sty-sdk-version': packageVersion,
       },
     );
   }
 }
+
+/// A pre-built [CustomRequestHeaderProvider] that attaches the `x-sty-sdk-version`
+/// header with the current SDK version. Useful for correlating server-side Hook events
+/// with a specific SDK release.
+///
+/// This is a top-level helper (rather than a static member on [NetworkConfiguration],
+/// unlike the Kotlin/iOS native SDKs) because [NetworkConfiguration] lives in
+/// `strivacity_flutter_platform_interface`, which does not depend on this package's
+/// [packageVersion] constant.
+///
+/// Compose with an existing configuration's provider if you need both:
+/// ```dart
+/// NetworkConfiguration(
+///   customRequestHeaderProvider: (uri, method, body) => {
+///     ...networkConfigurationWithSdkVersionCustomHeader(uri, method, body),
+///     'x-sty-my-header': 'value',
+///   },
+/// )
+/// ```
+Map<CustomHeaderFieldName, String> networkConfigurationWithSdkVersionCustomHeader(
+  Uri uri,
+  String method,
+  dynamic requestBody,
+) =>
+    {'x-sty-sdk-version': packageVersion};
 
 class StrivacitySDK extends StrivacityFlutterPlatform {
   // ignore: constant_identifier_names
