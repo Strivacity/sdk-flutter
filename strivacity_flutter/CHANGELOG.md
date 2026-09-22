@@ -1,3 +1,11 @@
+## 1.5.0 (2026-09-22)
+
+### Features
+
+- `OidcParams` now supports `resources`, sending each value as a separate
+  `resource` query parameter on the authorization request per
+  [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707)
+
 ## 1.4.0 (2026-07-28)
 
 ### Features
