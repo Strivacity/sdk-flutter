@@ -17,4 +17,3 @@ class OidcException implements Exception {
   String toString() =>
       'OidcException — error: $error, description: "$errorDescription"';
 }
-

@@ -17,7 +17,8 @@ typedef CustomHeaderFieldName = String;
 /// [uri] The full request URI.
 /// [method] The HTTP method (e.g. `'GET'`, `'POST'`).
 /// [requestBody] The request body prior to serialization, or `null` for bodyless requests.
-typedef CustomRequestHeaderProvider = Map<CustomHeaderFieldName, String> Function(
+typedef CustomRequestHeaderProvider = Map<CustomHeaderFieldName, String>
+    Function(
   Uri uri,
   String method,
   dynamic requestBody,

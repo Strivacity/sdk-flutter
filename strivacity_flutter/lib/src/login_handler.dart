@@ -100,7 +100,8 @@ class LoginHandler {
 
       final redirectUri = Uri.parse(httpResponse.headers['location']!.first);
       return _sdk.tenantConfiguration.redirectUri.host == redirectUri.host ||
-          (_sdk.tenantConfiguration.issuer.host == redirectUri.host && redirectUri.path == 'oauth2/error');
+          (_sdk.tenantConfiguration.issuer.host == redirectUri.host &&
+              redirectUri.path == 'oauth2/error');
     });
 
     if (response.headers['location'] == null) {
@@ -152,7 +153,8 @@ class LoginHandler {
 
       final redirectUri = Uri.parse(httpResponse.headers['location']!.first);
       return _sdk.tenantConfiguration.redirectUri.host == redirectUri.host ||
-          (_sdk.tenantConfiguration.issuer.host == redirectUri.host && redirectUri.path == 'oauth2/error');
+          (_sdk.tenantConfiguration.issuer.host == redirectUri.host &&
+              redirectUri.path == 'oauth2/error');
     });
 
     if (response.headers['location'] == null) {
@@ -200,19 +202,24 @@ class LoginHandler {
         } catch (e) {
           rethrow;
         }
-      } else if (body['hostedUrl'] != null && body['forms'] == null && body['messages'] == null) {
+      } else if (body['hostedUrl'] != null &&
+          body['forms'] == null &&
+          body['messages'] == null) {
         _logging.warn('Triggering cloud initiated fallback');
         throw FallbackError(Uri.parse(body['hostedUrl']));
       }
     } on DioException catch (e) {
       if (e.response?.statusCode == 400 && e.response?.data != null) {
         body = JsonResponse(e.response!.data);
-      } else if (e.response?.statusCode == 403 || e.response?.data['hostedUrl'] != null) {
+      } else if (e.response?.statusCode == 403 ||
+          e.response?.data['hostedUrl'] != null) {
         _logging.warn(
           'Triggering cloud initiated fallback due to error: ${e.message}',
         );
         throw FallbackError(
-          e.response?.data['hostedUrl'] != null ? Uri.parse(e.response!.data['hostedUrl']) : null,
+          e.response?.data['hostedUrl'] != null
+              ? Uri.parse(e.response!.data['hostedUrl'])
+              : null,
         );
       } else {
         rethrow;
@@ -248,12 +255,23 @@ class LoginHandler {
           ..._params.scopes ?? const [],
         }.join(' '),
         'code_challenge_method': 'S256',
-        'ui_locales': _params.uiLocales.isNotEmpty ? _params.uiLocales.join(' ') : 'en-US',
-        if (_params.prompt?.trim() case final prompt? when prompt.isNotEmpty) 'prompt': prompt,
-        if (_params.acrValues?.nonBlanks case final acrValues? when acrValues.isNotEmpty) 'acr_values': acrValues.join(' '),
-        if (_params.loginHint?.trim() case final loginHint? when loginHint.isNotEmpty) 'login_hint': loginHint,
-        if (_params.audiences?.nonBlanks case final audiences? when audiences.isNotEmpty) 'audience': audiences.join(' '),
-        if (_params.resources?.nonBlanks case final resources? when resources.isNotEmpty) 'resource': resources,
+        'ui_locales': _params.uiLocales.isNotEmpty
+            ? _params.uiLocales.join(' ')
+            : 'en-US',
+        if (_params.prompt?.trim() case final prompt? when prompt.isNotEmpty)
+          'prompt': prompt,
+        if (_params.acrValues?.nonBlanks case final acrValues?
+            when acrValues.isNotEmpty)
+          'acr_values': acrValues.join(' '),
+        if (_params.loginHint?.trim() case final loginHint?
+            when loginHint.isNotEmpty)
+          'login_hint': loginHint,
+        if (_params.audiences?.nonBlanks case final audiences?
+            when audiences.isNotEmpty)
+          'audience': audiences.join(' '),
+        if (_params.resources?.nonBlanks case final resources?
+            when resources.isNotEmpty)
+          'resource': resources,
       },
     );
   }
@@ -273,5 +291,6 @@ class LoginHandler {
 }
 
 extension on Iterable<String> {
-  Iterable<String> get nonBlanks => where((element) => element.trim().isNotEmpty);
+  Iterable<String> get nonBlanks =>
+      where((element) => element.trim().isNotEmpty);
 }

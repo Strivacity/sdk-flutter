@@ -18,7 +18,11 @@ typedef LoginPageArguments = ({OidcParams? optionalOidcParams, String? sessionId
 
 extension LoginPageArgumentUriFactory on LoginPageArguments {
   static LoginPageArguments createFrom(Uri uri) {
-    return (sessionId: uri.queryParameters['session_id'], optionalOidcParams: null, language: uri.queryParameters['language']);
+    return (
+      sessionId: uri.queryParameters['session_id'],
+      optionalOidcParams: null,
+      language: uri.queryParameters['language']
+    );
   }
 }
 
