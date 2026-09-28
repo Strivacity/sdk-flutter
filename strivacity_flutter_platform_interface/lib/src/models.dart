@@ -67,9 +67,7 @@ class CheckboxWidgetModel extends BaseWidgetModel {
       readonly: json['readonly'],
       value: json['value'],
       render: CheckboxWidgetRender.fromJson(json['render']),
-      validator: json['validator'] != null
-          ? BaseWidgetValidator.fromJson(json['validator'])
-          : null,
+      validator: json['validator'] != null ? BaseWidgetValidator.fromJson(json['validator']) : null,
     );
   }
 }
@@ -100,9 +98,7 @@ class DateWidgetModel extends BaseWidgetModel {
       readonly: json['readonly'],
       value: json['value'],
       render: BaseWidgetRender.fromJson(json['render']),
-      validator: json['validator'] != null
-          ? DateWidgetValidator.fromJson(json['validator'])
-          : null,
+      validator: json['validator'] != null ? DateWidgetValidator.fromJson(json['validator']) : null,
     );
   }
 }
@@ -136,9 +132,7 @@ class InputWidgetModel extends BaseWidgetModel {
       readonly: json['readonly'],
       autocomplete: InputWidgetModel.getAutofillHints(json['autocomplete']),
       inputmode: InputWidgetModel.getTextInputType(json['inputmode']),
-      validator: json['validator'] != null
-          ? InputWidgetValidator.fromJson(json['validator'])
-          : null,
+      validator: json['validator'] != null ? InputWidgetValidator.fromJson(json['validator']) : null,
     );
   }
 
@@ -193,9 +187,7 @@ class PasscodeWidgetModel extends BaseWidgetModel {
     return PasscodeWidgetModel(
       id: json['id'],
       label: json['label'],
-      validator: json['validator'] != null
-          ? PasscodeWidgetValidator.fromJson(json['validator'])
-          : null,
+      validator: json['validator'] != null ? PasscodeWidgetValidator.fromJson(json['validator']) : null,
     );
   }
 }
@@ -217,9 +209,7 @@ class PasswordWidgetModel extends BaseWidgetModel {
       id: json['id'],
       label: json['label'],
       qualityIndicator: json['qualityIndicator'],
-      validator: json['validator'] != null
-          ? PasswordWidgetValidator.fromJson(json['validator'])
-          : null,
+      validator: json['validator'] != null ? PasswordWidgetValidator.fromJson(json['validator']) : null,
     );
   }
 }
@@ -244,9 +234,7 @@ class PhoneWidgetModel extends BaseWidgetModel {
       label: json['label'],
       readonly: json['readonly'],
       value: json['value'],
-      validator: json['validator'] != null
-          ? BaseWidgetValidator.fromJson(json['validator'])
-          : null,
+      validator: json['validator'] != null ? BaseWidgetValidator.fromJson(json['validator']) : null,
     );
   }
 }
@@ -282,9 +270,7 @@ class SelectWidgetOptionGroup {
   factory SelectWidgetOptionGroup.fromJson(Map<String, dynamic> json) {
     return SelectWidgetOptionGroup(
       label: json['label'],
-      options: (json['options'] as List)
-          .map((e) => SelectWidgetOption.fromJson(e))
-          .toList(),
+      options: (json['options'] as List).map((e) => SelectWidgetOption.fromJson(e)).toList(),
     );
   }
 }
@@ -293,7 +279,6 @@ class SelectWidgetModel extends BaseWidgetModel {
   final String? label;
   final bool readonly;
   final String? value;
-  final String? placeholder;
   final BaseWidgetRender render;
   final List<dynamic> options;
   final BaseWidgetValidator? validator;
@@ -303,7 +288,6 @@ class SelectWidgetModel extends BaseWidgetModel {
     required this.label,
     required this.readonly,
     this.value,
-    this.placeholder,
     required this.render,
     required this.options,
     this.validator,
@@ -315,16 +299,9 @@ class SelectWidgetModel extends BaseWidgetModel {
       label: json['label'],
       readonly: json['readonly'],
       value: json['value'],
-      placeholder: json['placeholder'],
       render: BaseWidgetRender.fromJson(json['render']),
-      options: (json['options'] as List)
-          .map((e) => e['type'] == 'group'
-              ? SelectWidgetOptionGroup.fromJson(e)
-              : SelectWidgetOption.fromJson(e))
-          .toList(),
-      validator: json['validator'] != null
-          ? BaseWidgetValidator.fromJson(json['validator'])
-          : null,
+      options: (json['options'] as List).map((e) => e['type'] == 'group' ? SelectWidgetOptionGroup.fromJson(e) : SelectWidgetOption.fromJson(e)).toList(),
+      validator: json['validator'] != null ? BaseWidgetValidator.fromJson(json['validator']) : null,
     );
   }
 }
@@ -332,8 +309,7 @@ class SelectWidgetModel extends BaseWidgetModel {
 class MultiSelectWidgetModel extends BaseWidgetModel {
   final String? label;
   final bool readonly;
-  final List<String>? values;
-  final String? placeholder;
+  final List<String>? value;
   final BaseWidgetRender render;
   final List<dynamic> options;
   final MultiSelectWidgetValidator? validator;
@@ -342,8 +318,7 @@ class MultiSelectWidgetModel extends BaseWidgetModel {
     required super.id,
     required this.label,
     required this.readonly,
-    this.values,
-    this.placeholder,
+    this.value,
     required this.render,
     required this.options,
     this.validator,
@@ -354,17 +329,10 @@ class MultiSelectWidgetModel extends BaseWidgetModel {
       id: json['id'],
       label: json['label'],
       readonly: json['readonly'],
-      values: (json['values'] as List?)?.map((e) => e as String).toList(),
-      placeholder: json['placeholder'],
+      value: (json['value'] as List?)?.map((e) => e as String).toList(),
       render: BaseWidgetRender(type: 'checkbox'),
-      options: (json['options'] as List)
-          .map((e) => e['type'] == 'group'
-              ? SelectWidgetOptionGroup.fromJson(e)
-              : SelectWidgetOption.fromJson(e))
-          .toList(),
-      validator: json['validator'] != null
-          ? MultiSelectWidgetValidator.fromJson(json['validator'])
-          : null,
+      options: (json['options'] as List).map((e) => e['type'] == 'group' ? SelectWidgetOptionGroup.fromJson(e) : SelectWidgetOption.fromJson(e)).toList(),
+      validator: json['validator'] != null ? MultiSelectWidgetValidator.fromJson(json['validator']) : null,
     );
   }
 }
@@ -437,8 +405,7 @@ class FormWidgetModel extends BaseWidgetModel {
   factory FormWidgetModel.fromJson(Map<String, dynamic> json) {
     return FormWidgetModel(
       id: json['id'],
-      widgets:
-          (json['widgets'] as List).map((e) => _fromJsonWidget(e)).toList(),
+      widgets: (json['widgets'] as List).map((e) => _fromJsonWidget(e)).toList(),
     );
   }
 
@@ -496,24 +463,14 @@ class SubmitWidgetRender {
   final Color? bgColor;
   final SubmitWidgetHint? hint;
 
-  SubmitWidgetRender(
-      {required this.type,
-      required this.textColor,
-      required this.bgColor,
-      required this.hint});
+  SubmitWidgetRender({required this.type, required this.textColor, required this.bgColor, required this.hint});
 
   factory SubmitWidgetRender.fromJson(Map<String, dynamic> json) {
     return SubmitWidgetRender(
         type: json['type'],
-        textColor: json['textColor'] != null
-            ? Color(_hexToColor(json['textColor']))
-            : null,
-        bgColor: json['bgColor'] != null
-            ? Color(_hexToColor(json['bgColor']))
-            : null,
-        hint: json['hint'] != null
-            ? SubmitWidgetHint.fromJson(json['hint'])
-            : null);
+        textColor: json['textColor'] != null ? Color(_hexToColor(json['textColor'])) : null,
+        bgColor: json['bgColor'] != null ? Color(_hexToColor(json['bgColor'])) : null,
+        hint: json['hint'] != null ? SubmitWidgetHint.fromJson(json['hint']) : null);
   }
 }
 
@@ -534,24 +491,14 @@ class CloseWidgetRender {
   final Color? bgColor;
   final CloseWidgetHint? hint;
 
-  CloseWidgetRender(
-      {required this.type,
-      required this.textColor,
-      required this.bgColor,
-      required this.hint});
+  CloseWidgetRender({required this.type, required this.textColor, required this.bgColor, required this.hint});
 
   factory CloseWidgetRender.fromJson(Map<String, dynamic> json) {
     return CloseWidgetRender(
         type: json['type'],
-        textColor: json['textColor'] != null
-            ? Color(_hexToColor(json['textColor']))
-            : null,
-        bgColor: json['bgColor'] != null
-            ? Color(_hexToColor(json['bgColor']))
-            : null,
-        hint: json['hint'] != null
-            ? CloseWidgetHint.fromJson(json['hint'])
-            : null);
+        textColor: json['textColor'] != null ? Color(_hexToColor(json['textColor'])) : null,
+        bgColor: json['bgColor'] != null ? Color(_hexToColor(json['bgColor'])) : null,
+        hint: json['hint'] != null ? CloseWidgetHint.fromJson(json['hint']) : null);
   }
 }
 
@@ -573,8 +520,7 @@ class CheckboxWidgetRender {
   CheckboxWidgetRender({required this.type, required this.labelType});
 
   factory CheckboxWidgetRender.fromJson(Map<String, dynamic> json) {
-    return CheckboxWidgetRender(
-        type: json['type'], labelType: json['labelType']);
+    return CheckboxWidgetRender(type: json['type'], labelType: json['labelType']);
   }
 }
 
@@ -662,8 +608,7 @@ class PasswordWidgetValidator extends BaseWidgetValidator {
       maxLength: json['maxLength'],
       maxNumericCharacterSequences: json['maxNumericCharacterSequences'],
       maxRepeatedCharacters: json['maxRepeatedCharacters'],
-      mustContain:
-          (json['mustContain'] as List?)?.map((e) => e as String).toList(),
+      mustContain: (json['mustContain'] as List?)?.map((e) => e as String).toList(),
     );
   }
 }
@@ -749,27 +694,17 @@ class LoginFlowState {
       hostedUrl: json['hostedUrl'],
       finalizeUrl: json['finalizeUrl'],
       screen: json['screen'],
-      branding: json['branding'] != null
-          ? BrandingData.fromJson(json['branding'])
-          : null,
-      forms: json['forms'] != null
-          ? (json['forms'] as List)
-              .map((e) => FormWidgetModel.fromJson(e))
-              .toList()
-          : null,
-      layout: json['layout'] != null
-          ? LayoutWidgetModel.fromJson(json['layout'])
-          : null,
+      branding: json['branding'] != null ? BrandingData.fromJson(json['branding']) : null,
+      forms: json['forms'] != null ? (json['forms'] as List).map((e) => FormWidgetModel.fromJson(e)).toList() : null,
+      layout: json['layout'] != null ? LayoutWidgetModel.fromJson(json['layout']) : null,
       messages: json['messages'] != null
           ? (json['messages'] as Map<String, dynamic>).map((key, value) {
               if (key == 'global') {
-                return MapEntry(
-                    key, {'global': LoginFlowMessage.fromJson(value)});
+                return MapEntry(key, {'global': LoginFlowMessage.fromJson(value)});
               } else {
                 return MapEntry(
                   key,
-                  (value as Map<String, dynamic>)
-                      .map((k, v) => MapEntry(k, LoginFlowMessage.fromJson(v))),
+                  (value as Map<String, dynamic>).map((k, v) => MapEntry(k, LoginFlowMessage.fromJson(v))),
                 );
               }
             })
@@ -898,11 +833,8 @@ class ButtonWidgetRender {
   factory ButtonWidgetRender.fromJson(Map<String, dynamic> json) {
     return ButtonWidgetRender(
       type: json['type'],
-      hint:
-          json['hint'] != null ? ButtonWidgetHint.fromJson(json['hint']) : null,
-      notification: json['notification'] != null
-          ? ButtonWidgetNotification.fromJson(json['notification'])
-          : null,
+      hint: json['hint'] != null ? ButtonWidgetHint.fromJson(json['hint']) : null,
+      notification: json['notification'] != null ? ButtonWidgetNotification.fromJson(json['notification']) : null,
     );
   }
 }

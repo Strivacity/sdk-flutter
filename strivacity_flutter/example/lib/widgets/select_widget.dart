@@ -176,7 +176,6 @@ class _SelectWidgetState extends State<SelectWidget> {
                 decoration: Styles.setInputDecoration(
                   InputDecoration(
                     labelText: widget.config.label,
-                    hintText: widget.config.placeholder,
                     errorText: errorMessage,
                   ),
                 ),
