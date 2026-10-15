@@ -94,14 +94,18 @@ void main() {
   group('NetworkConfiguration', () {
     test('default customRequestHeaderProvider returns no headers', () {
       final config = NetworkConfiguration();
-      expect(config.customRequestHeaderProvider(Uri.parse('https://example.com'), 'GET', null),
+      expect(
+          config.customRequestHeaderProvider(
+              Uri.parse('https://example.com'), 'GET', null),
           isEmpty);
     });
 
-    test('accepts custom userAgent (deprecated) with at least 3 characters', () {
+    test('accepts custom userAgent (deprecated) with at least 3 characters',
+        () {
       final config = NetworkConfiguration(userAgent: 'MyApp/2.0 (Flutter)');
       expect(
-        config.customRequestHeaderProvider(Uri.parse('https://example.com'), 'GET', null)['User-Agent'],
+        config.customRequestHeaderProvider(
+            Uri.parse('https://example.com'), 'GET', null)['User-Agent'],
         'MyApp/2.0 (Flutter)',
       );
     });
@@ -121,22 +125,24 @@ void main() {
       expect(() => NetworkConfiguration(userAgent: '  '), throwsArgumentError);
     });
 
-    test('accepts valid x-sty- prefixed lowercase headers (deprecated map)', () {
+    test('accepts valid x-sty- prefixed lowercase headers (deprecated map)',
+        () {
       final config = NetworkConfiguration(
         customRequestHeaders: {
           'x-sty-app-id': 'my-app',
           'x-sty-version': '1.0',
         },
       );
-      final headers =
-          config.customRequestHeaderProvider(Uri.parse('https://example.com'), 'GET', null);
+      final headers = config.customRequestHeaderProvider(
+          Uri.parse('https://example.com'), 'GET', null);
       expect(headers['x-sty-app-id'], 'my-app');
       expect(headers['x-sty-version'], '1.0');
     });
 
     test('rejects header with uppercase characters', () {
       expect(
-        () => NetworkConfiguration(customRequestHeaders: {'X-Sty-App-Id': 'my-app'},
+        () => NetworkConfiguration(
+          customRequestHeaders: {'X-Sty-App-Id': 'my-app'},
         ),
         throwsArgumentError,
       );
@@ -144,7 +150,8 @@ void main() {
 
     test('rejects header without x-sty- prefix', () {
       expect(
-        () => NetworkConfiguration(customRequestHeaders: {'Authorization': 'Bearer token'},
+        () => NetworkConfiguration(
+          customRequestHeaders: {'Authorization': 'Bearer token'},
         ),
         throwsArgumentError,
       );
@@ -157,7 +164,9 @@ void main() {
       );
     });
 
-    test('throws when both customRequestHeaderProvider and userAgent are supplied', () {
+    test(
+        'throws when both customRequestHeaderProvider and userAgent are supplied',
+        () {
       expect(
         () => NetworkConfiguration(
           customRequestHeaderProvider: (uri, method, body) => const {},
@@ -199,7 +208,8 @@ void main() {
         InterceptorsWrapper(
           onRequest: (options, handler) {
             captured.add(Map<String, dynamic>.from(options.headers));
-            handler.resolve(Response(requestOptions: options, statusCode: 200, data: '{}'),
+            handler.resolve(
+              Response(requestOptions: options, statusCode: 200, data: '{}'),
             );
           },
         ),
@@ -207,8 +217,11 @@ void main() {
       return (client: client, captured: captured, logging: logging);
     }
 
-    test('default networkConfiguration sends default User-Agent, no extra headers', () async {
-      final (:client, :captured, :logging) = await buildCapturing(NetworkConfiguration());
+    test(
+        'default networkConfiguration sends default User-Agent, no extra headers',
+        () async {
+      final (:client, :captured, :logging) =
+          await buildCapturing(NetworkConfiguration());
       await client.get('https://example.com');
 
       expect(captured.first['User-Agent'], 'strivacity-sdk-flutter');
@@ -218,7 +231,8 @@ void main() {
       );
     });
 
-    test('NetworkConfiguration() (no provider) still sends default User-Agent', () async {
+    test('NetworkConfiguration() (no provider) still sends default User-Agent',
+        () async {
       final (:client, :captured, :logging) = await buildCapturing(
         NetworkConfiguration(customRequestHeaderProvider: null),
       );
@@ -231,16 +245,19 @@ void main() {
       );
     });
 
-    test('provider returning empty map still sends default User-Agent', () async {
+    test('provider returning empty map still sends default User-Agent',
+        () async {
       final (:client, :captured, :logging) = await buildCapturing(
-        NetworkConfiguration(customRequestHeaderProvider: (uri, method, body) => const {}),
+        NetworkConfiguration(
+            customRequestHeaderProvider: (uri, method, body) => const {}),
       );
       await client.get('https://example.com');
 
       expect(captured.first['User-Agent'], 'strivacity-sdk-flutter');
     });
 
-    test('custom userAgent (deprecated) appears exactly in User-Agent header', () async {
+    test('custom userAgent (deprecated) appears exactly in User-Agent header',
+        () async {
       final (:client, :captured, :logging) = await buildCapturing(
         NetworkConfiguration(userAgent: 'my-custom-agent'),
       );
@@ -262,9 +279,11 @@ void main() {
       expect(captured.first['User-Agent'], 'from-provider');
     });
 
-    test('two custom x-sty- headers (deprecated map) both appear in request', () async {
+    test('two custom x-sty- headers (deprecated map) both appear in request',
+        () async {
       final (:client, :captured, :logging) = await buildCapturing(
-        NetworkConfiguration(customRequestHeaders: {'x-sty-foo': 'bar', 'x-sty-baz': 'qux'},
+        NetworkConfiguration(
+          customRequestHeaders: {'x-sty-foo': 'bar', 'x-sty-baz': 'qux'},
         ),
       );
       await client.get('https://example.com');
@@ -274,7 +293,8 @@ void main() {
       expect(headers['x-sty-baz'], 'qux');
     });
 
-    test('reserved-prefix custom headers appear on both GET and POST requests', () async {
+    test('reserved-prefix custom headers appear on both GET and POST requests',
+        () async {
       final (:client, :captured, :logging) = await buildCapturing(
         NetworkConfiguration(
           customRequestHeaderProvider: (uri, method, body) => {
@@ -292,7 +312,8 @@ void main() {
       }
     });
 
-    test('provider can send both prefixed and non-prefixed header names', () async {
+    test('provider can send both prefixed and non-prefixed header names',
+        () async {
       final (:client, :captured, :logging) = await buildCapturing(
         NetworkConfiguration(
           customRequestHeaderProvider: (uri, method, body) => {
@@ -308,11 +329,13 @@ void main() {
       expect(headers['plain-header'], 'value');
     });
 
-    test('header values are sent verbatim including special characters', () async {
+    test('header values are sent verbatim including special characters',
+        () async {
       const value = 'a value with spaces, symbols !@# and emoji 🎉';
       final (:client, :captured, :logging) = await buildCapturing(
         NetworkConfiguration(
-          customRequestHeaderProvider: (uri, method, body) => {'x-sty-special': value},
+          customRequestHeaderProvider: (uri, method, body) =>
+              {'x-sty-special': value},
         ),
       );
       await client.get('https://example.com');
@@ -320,7 +343,9 @@ void main() {
       expect(captured.first['x-sty-special'], value);
     });
 
-    test('provider cannot overwrite SDK-reserved Accept-Language header if already provided', () async {
+    test(
+        'provider cannot overwrite SDK-reserved Accept-Language header if already provided',
+        () async {
       final (:client, :captured, :logging) = await buildCapturing(
         NetworkConfiguration(
           customRequestHeaderProvider: (uri, method, body) => {
@@ -329,8 +354,10 @@ void main() {
         ),
       );
       // set language
-      final sdk = StrivacitySDK(tenantConfiguration: tenantConfiguration, storage: mockStorage);
-      final loginHandler = LoginHandler(sdk: sdk, params: OidcParams(), httpClient: client, logging: logging);
+      final sdk = StrivacitySDK(
+          tenantConfiguration: tenantConfiguration, storage: mockStorage);
+      final loginHandler = LoginHandler(
+          sdk: sdk, params: OidcParams(), httpClient: client, logging: logging);
       loginHandler.language = "en-US";
       await client.get('https://example.com');
 
@@ -341,7 +368,8 @@ void main() {
       );
     });
 
-    test('provider cannot overwrite SDK-reserved Content-Type header', () async {
+    test('provider cannot overwrite SDK-reserved Content-Type header',
+        () async {
       final (:client, :captured, :logging) = await buildCapturing(
         NetworkConfiguration(
           customRequestHeaderProvider: (uri, method, body) => {
@@ -361,7 +389,8 @@ void main() {
     test('Accept-Language is missing without explicit override', () async {
       // NOTE: platform default language is set via LoginHandler ctor
       // client in itself should skip Accept Language if not explicitly set by LoginHandler
-      final (:client, :captured, :logging) = await buildCapturing(NetworkConfiguration());
+      final (:client, :captured, :logging) =
+          await buildCapturing(NetworkConfiguration());
       await client.get('https://example.com');
 
       expect(captured.first['Accept-Language'], isNull);
@@ -389,7 +418,8 @@ void main() {
       final (:client, :captured, :logging) = await buildCapturing(
         NetworkConfiguration(
           customRequestHeaderProvider: (uri, method, body) => {
-            ...networkConfigurationWithSdkVersionCustomHeader(uri, method, body),
+            ...networkConfigurationWithSdkVersionCustomHeader(
+                uri, method, body),
             'x-sty-my-header': 'value',
           },
         ),
@@ -427,8 +457,8 @@ void main() {
   group('addSdkVersionCustomHeader (deprecated)', () {
     test('adds x-sty-sdk-version header', () {
       final config = NetworkConfiguration().addSdkVersionCustomHeader();
-      final headers =
-          config.customRequestHeaderProvider(Uri.parse('https://example.com'), 'GET', null);
+      final headers = config.customRequestHeaderProvider(
+          Uri.parse('https://example.com'), 'GET', null);
       expect(headers['x-sty-sdk-version'], packageVersion);
     });
 
@@ -436,8 +466,8 @@ void main() {
       final config = NetworkConfiguration(
         customRequestHeaders: {'x-sty-existing': 'v1'},
       ).addSdkVersionCustomHeader();
-      final headers =
-          config.customRequestHeaderProvider(Uri.parse('https://example.com'), 'GET', null);
+      final headers = config.customRequestHeaderProvider(
+          Uri.parse('https://example.com'), 'GET', null);
       expect(headers['x-sty-existing'], 'v1');
       expect(headers['x-sty-sdk-version'], packageVersion);
     });
@@ -453,15 +483,16 @@ void main() {
       expect(headers['x-sty-sdk-version'], packageVersion);
     });
 
-    test('composes with an existing provider without overwriting other headers', () {
+    test('composes with an existing provider without overwriting other headers',
+        () {
       final config = NetworkConfiguration(
         customRequestHeaderProvider: (uri, method, body) => {
           ...networkConfigurationWithSdkVersionCustomHeader(uri, method, body),
           'x-sty-my-header': 'value',
         },
       );
-      final headers =
-          config.customRequestHeaderProvider(Uri.parse('https://example.com'), 'GET', null);
+      final headers = config.customRequestHeaderProvider(
+          Uri.parse('https://example.com'), 'GET', null);
       expect(headers['x-sty-sdk-version'], packageVersion);
       expect(headers['x-sty-my-header'], 'value');
     });
@@ -488,7 +519,10 @@ void main() {
 
     test('throws OidcException on 400 with parsed error fields', () async {
       final client = _TokenHttpClient(HttpResponse(
-        {'error': 'invalid_grant', 'error_description': 'Refresh token has been revoked'},
+        {
+          'error': 'invalid_grant',
+          'error_description': 'Refresh token has been revoked'
+        },
         400,
         {},
       ));
@@ -503,14 +537,16 @@ void main() {
         throwsA(
           isA<OidcException>()
               .having((e) => e.error, 'error', 'invalid_grant')
-              .having((e) => e.errorDescription, 'errorDescription', 'Refresh token has been revoked'),
+              .having((e) => e.errorDescription, 'errorDescription',
+                  'Refresh token has been revoked'),
         ),
       );
     });
 
     test('clears session and storage on 400', () async {
       var removeCalled = false;
-      final trackingStorage = _TrackingStorage(onRemove: () => removeCalled = true);
+      final trackingStorage =
+          _TrackingStorage(onRemove: () => removeCalled = true);
       final client = _TokenHttpClient(HttpResponse(
         {'error': 'invalid_grant', 'error_description': 'Token revoked'},
         400,
@@ -558,7 +594,8 @@ void main() {
         'exp': now + 3600,
         'auth_time': now,
       };
-      final header = base64Url.encode(utf8.encode('{"alg":"none","typ":"JWT"}'));
+      final header =
+          base64Url.encode(utf8.encode('{"alg":"none","typ":"JWT"}'));
       final payload = base64Url.encode(utf8.encode(jsonEncode(claims)));
       final idToken = '$header.$payload.fake';
 
@@ -591,7 +628,8 @@ class _TokenHttpClient extends MockHttpClient {
   _TokenHttpClient(this._response);
 
   @override
-  Future<HttpResponse> sendTokenRequest(String path, {dynamic data}) async => _response;
+  Future<HttpResponse> sendTokenRequest(String path, {dynamic data}) async =>
+      _response;
 }
 
 /// MockSDKStorage that fires [onRemove] when [remove] is called.

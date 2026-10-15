@@ -1,3 +1,9 @@
+## 1.5.0 (2026-09-22)
+
+### Features
+
+- `OidcParams` now supports a `resources` field (RFC 8707 resource indicators)
+
 ## 1.4.0 (2026-07-28)
 
 ### Features

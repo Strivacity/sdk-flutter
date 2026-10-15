@@ -7,6 +7,7 @@ class HomePage extends StatelessWidget {
   HomePage({super.key});
 
   final _controller = TextEditingController();
+  final _resourceController = TextEditingController();
 
   void _navigateToLogin(BuildContext context, [OidcParams? params]) {
     final LoginPageArguments args = (optionalOidcParams: params, sessionId: null, language: null);
@@ -39,8 +40,31 @@ class HomePage extends StatelessWidget {
                   ),
                 ),
               ),
+              SizedBox(height: 20.0),
+              TextField(
+                controller: _resourceController,
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(),
+                  labelText: "Custom Resource",
+                  helperText: "Optional resource indicators, separated by space",
+                  suffixIcon: IconButton(
+                    onPressed: () {
+                      launchUrl(
+                        Uri.parse('https://datatracker.ietf.org/doc/html/rfc8707'),
+                      ).ignore();
+                    },
+                    icon: Icon(Icons.help),
+                  ),
+                ),
+              ),
               ElevatedButton(
-                onPressed: () => _navigateToLogin(context, OidcParams(audiences: _controller.text.split(' '))),
+                onPressed: () => _navigateToLogin(
+                  context,
+                  OidcParams(
+                    audiences: _controller.text.split(' '),
+                    resources: _resourceController.text.split(' '),
+                  ),
+                ),
                 child: Text('Login'),
               ),
               SizedBox(height: 20.0),

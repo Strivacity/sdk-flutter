@@ -42,12 +42,13 @@ extension NetworkConfigurationExtension on NetworkConfiguration {
 ///   },
 /// )
 /// ```
-Map<CustomHeaderFieldName, String> networkConfigurationWithSdkVersionCustomHeader(
+Map<CustomHeaderFieldName, String>
+    networkConfigurationWithSdkVersionCustomHeader(
   Uri uri,
   String method,
   dynamic requestBody,
 ) =>
-    {'x-sty-sdk-version': packageVersion};
+        {'x-sty-sdk-version': packageVersion};
 
 class StrivacitySDK extends StrivacityFlutterPlatform {
   // ignore: constant_identifier_names
@@ -248,8 +249,7 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
     if (response.responseCode == 400) {
       final data = response.body is Map ? response.body as Map : {};
       final error = (data['error'] as String?) ?? 'unknown_error';
-      final errorDescription =
-          (data['error_description'] as String?) ?? '';
+      final errorDescription = (data['error_description'] as String?) ?? '';
 
       session = null;
       await _storage.remove(STORE_KEY);
@@ -418,12 +418,15 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
         _logging.error('Invalid nonce');
         throw OIDCError('OIDC Error', 'Invalid nonce');
       }
-      if (sessionProposal.idTokenClaims!.issuer.scheme != tenantConfiguration.issuer.scheme ||
-          sessionProposal.idTokenClaims!.issuer.host != tenantConfiguration.issuer.host) {
+      if (sessionProposal.idTokenClaims!.issuer.scheme !=
+              tenantConfiguration.issuer.scheme ||
+          sessionProposal.idTokenClaims!.issuer.host !=
+              tenantConfiguration.issuer.host) {
         _logging.error('Invalid issuer');
         throw OIDCError('OIDC Error', 'Invalid issuer');
       }
-      if (sessionProposal.idTokenClaims!.audience.first != tenantConfiguration.clientId) {
+      if (sessionProposal.idTokenClaims!.audience.first !=
+          tenantConfiguration.clientId) {
         _logging.error('Invalid audience');
         throw OIDCError('OIDC Error', 'Invalid audience');
       }

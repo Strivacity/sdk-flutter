@@ -36,10 +36,9 @@ class OidcParams {
   final String? loginHint;
   final List<String>? acrValues;
   final List<String>? scopes;
-
   final List<String> uiLocales;
-
   final List<String>? audiences;
+  final List<String>? resources;
 
   const OidcParams({
     this.prompt,
@@ -47,6 +46,7 @@ class OidcParams {
     this.acrValues,
     this.scopes,
     this.audiences,
+    this.resources,
     this.uiLocales = const ['en-US'],
   });
 }

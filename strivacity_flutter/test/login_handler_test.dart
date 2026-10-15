@@ -193,6 +193,56 @@ void main() {
         expect(uri.toString(), isNot(contains('audience')));
       });
     });
+    group('resource', () {
+      test('should add optional resource when defined 1 value', () {
+        const res1 = 'http://localhost/res1';
+        final handler = createLoginHandler(OidcParams(resources: [res1]));
+
+        final uri = handler.generateAuthorizationUri();
+
+        expect(uri.queryParametersAll['resource'], [res1]);
+      });
+      test('should add optional resource when defined multiple value', () {
+        const res1 = 'http://localhost/res1';
+        const res2 = 'http://localhost/res2';
+        final handler = createLoginHandler(
+          OidcParams(resources: [res1, res2]),
+        );
+
+        final uri = handler.generateAuthorizationUri();
+
+        expect(uri.queryParametersAll['resource'], [res1, res2]);
+        expect(
+          uri.toString(),
+          contains(
+            'resource=${Uri.encodeQueryComponent(res1)}&resource=${Uri.encodeQueryComponent(res2)}',
+          ),
+        );
+      });
+      test('should skip resource when not defined', () {
+        final handler = createLoginHandler(OidcParams(resources: null));
+
+        final uri = handler.generateAuthorizationUri();
+
+        expect(uri.toString(), isNot(contains('resource')));
+      });
+      test('should skip resource when empty', () {
+        final handler = createLoginHandler(OidcParams(resources: const []));
+
+        final uri = handler.generateAuthorizationUri();
+
+        expect(uri.toString(), isNot(contains('resource')));
+      });
+      test('should skip resource when value is blank', () {
+        final handler = createLoginHandler(
+          OidcParams(resources: const [' ']),
+        );
+
+        final uri = handler.generateAuthorizationUri();
+
+        expect(uri.toString(), isNot(contains('resource')));
+      });
+    });
     group('acr_values', () {
       test('should add optional acr_values when defined 1 value', () {
         const acr1 = 'acr1';

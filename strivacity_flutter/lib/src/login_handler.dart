@@ -269,6 +269,9 @@ class LoginHandler {
         if (_params.audiences?.nonBlanks case final audiences?
             when audiences.isNotEmpty)
           'audience': audiences.join(' '),
+        if (_params.resources?.nonBlanks case final resources?
+            when resources.isNotEmpty)
+          'resource': resources,
       },
     );
   }

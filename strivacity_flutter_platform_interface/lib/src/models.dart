@@ -293,7 +293,6 @@ class SelectWidgetModel extends BaseWidgetModel {
   final String? label;
   final bool readonly;
   final String? value;
-  final String? placeholder;
   final BaseWidgetRender render;
   final List<dynamic> options;
   final BaseWidgetValidator? validator;
@@ -303,7 +302,6 @@ class SelectWidgetModel extends BaseWidgetModel {
     required this.label,
     required this.readonly,
     this.value,
-    this.placeholder,
     required this.render,
     required this.options,
     this.validator,
@@ -315,7 +313,6 @@ class SelectWidgetModel extends BaseWidgetModel {
       label: json['label'],
       readonly: json['readonly'],
       value: json['value'],
-      placeholder: json['placeholder'],
       render: BaseWidgetRender.fromJson(json['render']),
       options: (json['options'] as List)
           .map((e) => e['type'] == 'group'
@@ -332,8 +329,7 @@ class SelectWidgetModel extends BaseWidgetModel {
 class MultiSelectWidgetModel extends BaseWidgetModel {
   final String? label;
   final bool readonly;
-  final List<String>? values;
-  final String? placeholder;
+  final List<String>? value;
   final BaseWidgetRender render;
   final List<dynamic> options;
   final MultiSelectWidgetValidator? validator;
@@ -342,8 +338,7 @@ class MultiSelectWidgetModel extends BaseWidgetModel {
     required super.id,
     required this.label,
     required this.readonly,
-    this.values,
-    this.placeholder,
+    this.value,
     required this.render,
     required this.options,
     this.validator,
@@ -354,8 +349,7 @@ class MultiSelectWidgetModel extends BaseWidgetModel {
       id: json['id'],
       label: json['label'],
       readonly: json['readonly'],
-      values: (json['values'] as List?)?.map((e) => e as String).toList(),
-      placeholder: json['placeholder'],
+      value: (json['value'] as List?)?.map((e) => e as String).toList(),
       render: BaseWidgetRender(type: 'checkbox'),
       options: (json['options'] as List)
           .map((e) => e['type'] == 'group'
