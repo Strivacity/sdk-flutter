@@ -180,11 +180,12 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
   Future<void> logout() async {
     _logging.debug("Logout initiated");
 
+    final sessionToLogout = session;
     session = null;
     await _storage.remove(STORE_KEY);
     _logging.debug("Profile removed from storage");
 
-    if (session?.idToken == null) {
+    if (sessionToLogout?.idToken == null) {
       return;
     }
 
@@ -193,7 +194,7 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
           Uri.parse('${tenantConfiguration.issuer}/oauth2/sessions/logout')
               .replace(
         queryParameters: {
-          'id_token_hint': session!.idToken,
+          'id_token_hint': sessionToLogout!.idToken,
           'post_logout_redirect_uri':
               tenantConfiguration.postLogoutUri.toString(),
         },
