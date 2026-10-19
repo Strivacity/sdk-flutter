@@ -619,6 +619,51 @@ void main() {
       expect(sdk.accessToken, 'new-access-token');
     });
   });
+
+  group('logout', () {
+    test(
+        'invokes end_session_endpoint with id_token_hint when openid scope is set',
+        () async {
+      final client = _FollowRecordingHttpClient();
+      final session = fakeSession();
+      final sdk = StrivacitySDK(
+        tenantConfiguration: tenantConfiguration,
+        storage: mockStorage,
+        session: session,
+        logging: TestLogging(),
+        httpClient: client,
+      );
+
+      expect(tenantConfiguration.scopes, contains('openid'));
+
+      await sdk.logout();
+
+      expect(client.requestedUrls, hasLength(1));
+      final uri = Uri.parse(client.requestedUrls.single);
+      expect(uri.origin, 'https://example.com');
+      expect(uri.path, '/oauth2/sessions/logout');
+      expect(uri.queryParameters['id_token_hint'], session.idToken);
+      expect(uri.queryParameters['post_logout_redirect_uri'],
+          'https://example.com/logout');
+      expect(sdk.session, isNull);
+    });
+  });
+}
+
+/// HttpClient stub that records URLs passed to [followUntil].
+class _FollowRecordingHttpClient extends MockHttpClient {
+  final List<String> requestedUrls = [];
+
+  @override
+  Future<HttpResponse> followUntil(
+    String path,
+    bool Function(HttpResponse p1) predicate,
+  ) async {
+    requestedUrls.add(path);
+    return HttpResponse(null, 302, {
+      'location': ['https://example.com/logout'],
+    });
+  }
 }
 
 /// HttpClient stub that returns a fixed response from [sendTokenRequest].
