@@ -37,12 +37,14 @@ void main() {
     String? accessToken = 'test-access-token',
     String? refreshToken = 'test-refresh-token',
     DateTime? expiration,
+    int? expiresIn = 3600,
   }) {
     return OidcSession(
       accessToken: accessToken,
       refreshToken: refreshToken,
       expiration: expiration ?? DateTime.now().add(const Duration(hours: 1)),
       idToken: fakeJwt(),
+      expiresIn: expiresIn,
     );
   }
 
@@ -452,6 +454,113 @@ void main() {
       );
       expect(await sdk.isAuthenticated, false);
     });
+
+    test('does not refresh when well before expiry', () async {
+      final client = _CountingTokenHttpClient(HttpResponse({
+        'access_token': 'new',
+        'refresh_token': 'new-rt',
+        'id_token': fakeJwt(),
+        'expires_in': 3600,
+      }, 200, const {}));
+      final sdk = StrivacitySDK(
+        tenantConfiguration: tenantConfiguration,
+        storage: mockStorage,
+        session: fakeSession(
+          expiration: DateTime.now().add(const Duration(hours: 1)),
+        ),
+        httpClient: client,
+      );
+      expect(await sdk.isAuthenticated, true);
+      expect(client.callCount, 0);
+    });
+
+    test('refreshes when inside skew window', () async {
+      final client = _CountingTokenHttpClient(HttpResponse({
+        'access_token': 'new-access-token',
+        'refresh_token': 'new-refresh-token',
+        'id_token': fakeJwt(),
+        'expires_in': 3600,
+      }, 200, const {}));
+      final sdk = StrivacitySDK(
+        tenantConfiguration: tenantConfiguration,
+        storage: mockStorage,
+        session: fakeSession(
+          expiration: DateTime.now().add(const Duration(seconds: 30)),
+        ),
+        httpClient: client,
+      );
+      expect(await sdk.isAuthenticated, true);
+      expect(client.callCount, 1);
+      expect(sdk.accessToken, 'new-access-token');
+    });
+
+    test('negative refreshSkew is normalized to zero', () async {
+      final logging = CapturingLogging();
+      final client = _CountingTokenHttpClient(HttpResponse({
+        'access_token': 'new',
+        'refresh_token': 'new-rt',
+        'id_token': fakeJwt(),
+        'expires_in': 3600,
+      }, 200, const {}));
+      final sdk = StrivacitySDK(
+        tenantConfiguration: tenantConfiguration,
+        storage: mockStorage,
+        session: fakeSession(
+          expiration: DateTime.now().add(const Duration(seconds: 30)),
+        ),
+        refreshSkew: -10,
+        logging: logging,
+        httpClient: client,
+      );
+      expect(sdk.refreshSkew, 0);
+      expect(
+        logging.warnMessages.any((m) => m.contains('refreshSkew was negative')),
+        isTrue,
+      );
+      expect(await sdk.isAuthenticated, true);
+      expect(client.callCount, 0);
+    });
+
+    test('refresh failure inside window keeps still-valid token authenticated',
+        () async {
+      final client = _CountingTokenHttpClient(HttpResponse(null, 500, const {}));
+      final sdk = StrivacitySDK(
+        tenantConfiguration: tenantConfiguration,
+        storage: mockStorage,
+        session: fakeSession(
+          expiration: DateTime.now().add(const Duration(seconds: 30)),
+        ),
+        httpClient: client,
+      );
+      expect(await sdk.isAuthenticated, true);
+      expect(client.callCount, 1);
+      expect(sdk.session, isNotNull);
+    });
+
+    test('no refresh token inside window stays authenticated', () async {
+      final sdk = StrivacitySDK(
+        tenantConfiguration: tenantConfiguration,
+        storage: mockStorage,
+        session: fakeSession(
+          refreshToken: null,
+          expiration: DateTime.now().add(const Duration(seconds: 30)),
+        ),
+      );
+      expect(await sdk.isAuthenticated, true);
+      expect(sdk.session, isNotNull);
+    });
+
+    test('accessTokenExpired ignores refreshSkew', () {
+      final sdk = StrivacitySDK(
+        tenantConfiguration: tenantConfiguration,
+        storage: mockStorage,
+        session: fakeSession(
+          expiration: DateTime.now().add(const Duration(seconds: 30)),
+        ),
+        refreshSkew: 60,
+      );
+      expect(sdk.accessTokenExpired, false);
+    });
   });
 
   group('addSdkVersionCustomHeader (deprecated)', () {
@@ -675,6 +784,19 @@ class _TokenHttpClient extends MockHttpClient {
   @override
   Future<HttpResponse> sendTokenRequest(String path, {dynamic data}) async =>
       _response;
+}
+
+/// Like [_TokenHttpClient] but counts how many token requests were made.
+class _CountingTokenHttpClient extends _TokenHttpClient {
+  int callCount = 0;
+
+  _CountingTokenHttpClient(super.response);
+
+  @override
+  Future<HttpResponse> sendTokenRequest(String path, {dynamic data}) async {
+    callCount++;
+    return super.sendTokenRequest(path, data: data);
+  }
 }
 
 /// MockSDKStorage that fires [onRemove] when [remove] is called.

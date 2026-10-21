@@ -1,3 +1,12 @@
+## Unreleased
+
+### Features
+
+- `OidcSession` now persists an optional `expiresIn` field (OIDC `expires_in`) used
+  to cap refresh skew at half the token lifetime
+- `OidcSession.isExpired(skew, {now})` computes skew-aware access-token expiry,
+  capping at half the token lifetime when `expiresIn` is known
+
 ## 1.5.0 (2026-09-22)
 
 ### Features

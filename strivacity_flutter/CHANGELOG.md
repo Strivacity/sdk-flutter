@@ -1,3 +1,11 @@
+## Unreleased
+
+### Features
+
+- `StrivacitySDK` now accepts an optional `refreshSkew` (seconds, default `60`) so
+  `isAuthenticated` refreshes an access token before its actual expiration (capped
+  at half of the token lifetime)
+
 ## 1.5.0 (2026-09-22)
 
 ### Features

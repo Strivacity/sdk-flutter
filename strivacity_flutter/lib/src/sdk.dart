@@ -64,6 +64,10 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
   /// Configuration for the tenant.
   final TenantConfiguration tenantConfiguration;
 
+  /// The amount of time (in seconds) before the access token's expiration that the
+  /// SDK should attempt to refresh it. Defaults to 60.
+  final int refreshSkew;
+
   /// Current OIDC session.
   OidcSession? session;
 
@@ -75,15 +79,16 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
     return session?.idTokenClaims;
   }
 
-  /// Returns the access token.
+  /// Returns the stored access token without refreshing.
+  ///
+  /// Callers that need a fresh token should `await isAuthenticated` first.
   String? get accessToken {
     return session?.accessToken;
   }
 
-  /// Checks if the access token is expired.
+  /// Checks if the access token is expired (raw expiry, without [refreshSkew]).
   bool get accessTokenExpired {
-    return session?.accessToken == null ||
-        (session?.expiration.isBefore(DateTime.now()) ?? true);
+    return session?.isExpired(0) ?? true;
   }
 
   /// Returns the refresh token.
@@ -92,6 +97,9 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
   }
 
   /// Checks if the user is authenticated.
+  ///
+  /// Refreshes an expired (or about-to-expire, see [refreshSkew]) access token when
+  /// a refresh token is available.
   Future<bool> get isAuthenticated async {
     if (_isAuthenticated != null) {
       return _isAuthenticated!;
@@ -103,7 +111,7 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
 
     _isAuthenticated = Future<bool>(() async {
       try {
-        if (refreshToken != null && accessTokenExpired) {
+        if (refreshToken != null && _shouldRefreshAccessToken()) {
           await refresh();
         }
       } on OidcException {
@@ -114,7 +122,6 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
         // Non-OIDC errors (network, etc.) are silently ignored.
       }
 
-      await Future.delayed(Duration(milliseconds: 10));
       bool isAuthenticated = !accessTokenExpired;
       _isAuthenticated = null;
       return isAuthenticated;
@@ -123,17 +130,30 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
     return _isAuthenticated!;
   }
 
+  bool _shouldRefreshAccessToken() {
+    _logging.debug("Checking if session needs refreshing with skew: $refreshSkew");
+    return session?.isExpired(refreshSkew) ?? true;
+  }
+
   /// Initializes the SDK with the given tenant configuration and storage.
+  ///
+  /// [refreshSkew] is the amount of time (in seconds) before the access token's
+  /// expiration that the SDK should attempt to refresh it. Defaults to 60.
   StrivacitySDK({
     required this.tenantConfiguration,
     required SDKStorage storage,
     this.session,
     Logging? logging,
     NetworkConfiguration? networkConfiguration,
+    int refreshSkew = 60,
     @visibleForTesting HttpClient? httpClient,
   })  : _storage = storage,
         _networkConfiguration = networkConfiguration ?? NetworkConfiguration(),
-        _logging = logging ?? const DefaultLogging() {
+        _logging = logging ?? const DefaultLogging(),
+        refreshSkew = _normalizeRefreshSkew(
+          refreshSkew,
+          logging ?? const DefaultLogging(),
+        ) {
     _httpClient = httpClient ??
         HttpClient(
           logging: _logging,
@@ -148,6 +168,14 @@ class StrivacitySDK extends StrivacityFlutterPlatform {
       _logging.info("Session initialized");
       _initialized = true;
     });
+  }
+
+  static int _normalizeRefreshSkew(int value, Logging logging) {
+    if (value < 0) {
+      logging.warn('refreshSkew was negative ($value); using 0');
+      return 0;
+    }
+    return value;
   }
 
   /// Initiates the login process with optional OIDC parameters.
