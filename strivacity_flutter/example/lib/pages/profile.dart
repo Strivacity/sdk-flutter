@@ -32,6 +32,14 @@ class ProfilePage extends StatelessWidget {
     }
   }
 
+  Future<void> _handleCheckAuthentication(BuildContext context) async {
+    final isAuthenticated = await sdk.isAuthenticated;
+    if(context.mounted) {
+      // close bottom sheet
+      Navigator.of(context).pushReplacementNamed(isAuthenticated ? '/profile' : '/init');
+    }
+  }
+
   Future<void> _handleLogout(BuildContext context) async {
     await sdk.logout();
 
@@ -76,6 +84,12 @@ class ProfilePage extends StatelessWidget {
                 'accessTokenExpiration',
                 style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
+              Text(sdk.session?.expiration.toString() ?? 'null'),
+              const SizedBox(height: 16),
+              Text(
+                'idTokenExpiration',
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
               Text(sdk.idTokenClaims?.expirationTime.toString() ?? 'null'),
               const SizedBox(height: 16),
               Text(
@@ -115,6 +129,12 @@ class ProfilePage extends StatelessWidget {
                         title: const Text('Refresh token'),
                         onTap: () => _handleRefresh(context),
                       ),
+                    ListTile(
+                      leading: const Icon(Icons.question_mark),
+                      title: const Text('Check authentication'),
+                      subtitle: const Text('Refreshes token if needed'),
+                      onTap: () => _handleCheckAuthentication(context),
+                    ),
                     ListTile(
                       leading: const Icon(Icons.block),
                       title: const Text('Revoke token'),
