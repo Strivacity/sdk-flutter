@@ -208,6 +208,14 @@ class MyApp extends StatelessWidget {
 }
 ```
 
+#### refreshSkew
+
+| Option | Type | Required | Default | Description |
+|--------|------|----------|---------|-------------|
+| `refreshSkew` | `int` | No | `60` | Number of seconds before the access token's actual expiration that it is treated as expired, so it gets refreshed early (capped at half of the token lifetime, so short-lived tokens are not refreshed on every check) |
+
+Pass `refreshSkew` to `StrivacitySDK` to control early refresh. `isAuthenticated` refreshes an expired (or about-to-expire, see `refreshSkew`) access token when a refresh token is available. The synchronous `accessToken` getter returns the stored token without refreshing — call `await isAuthenticated` first when you need a fresh token.
+
 #### Customize network behaviour with NetworkConfiguration
 
 Pass an optional `NetworkConfiguration` to `StrivacitySDK` to control the HTTP headers sent with every request made by the SDK:

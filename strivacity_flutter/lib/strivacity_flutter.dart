@@ -52,5 +52,5 @@ export 'src/sdk.dart'
 export 'src/view_factory.dart' show ViewFactory;
 export 'src/utils/http_client.dart' show HttpResponse;
 export 'src/passkey_service.dart' show PasskeyService, PasskeyException;
-export 'src/logging.dart' show Logging;
+export 'src/logging.dart' show Logging, DefaultLogging;
 export 'src/exceptions/oidc_exception.dart' show OidcException;
