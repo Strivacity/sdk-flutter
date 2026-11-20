@@ -30,13 +30,9 @@ jobs:
       - name: Install dependencies
         run: |
           cd strivacity_flutter
-          flutter pub get
+          flutter pub get --no-example
           cd ../strivacity_flutter_platform_interface
           flutter pub get
-
-      - name: Add example/.env
-        working-directory: strivacity_flutter
-        run: cp example/.env.example example/.env
 
       - name: Generate SDK version
         working-directory: strivacity_flutter
@@ -44,15 +40,11 @@ jobs:
 
       - name: Analyze strivacity_flutter
         working-directory: strivacity_flutter
-        run: flutter analyze
-
-      - name: Analyze strivacity_flutter/example
-        working-directory: strivacity_flutter/example
-        run: flutter analyze
+        run: flutter analyze --no-pub lib test
 
       - name: Analyze strivacity_flutter_platform_interface
         working-directory: strivacity_flutter_platform_interface
-        run: flutter analyze
+        run: flutter analyze --no-pub
 
   build_example_android:
     name: Build Android example app
@@ -63,12 +55,12 @@ jobs:
 
       - uses: actions/setup-java@v5
         with:
-          java-version: "17"
+          java-version: "21"
           distribution: "zulu"
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.41.9
+          flutter-version: 3.50.0
           channel: stable
           cache: true
           cache-key: "flutter-:os:-:channel:-:version:-:arch:-:hash:"
@@ -85,6 +77,10 @@ jobs:
         working-directory: strivacity_flutter
         run: dart run build_runner build --delete-conflicting-outputs
 
+      - name: Analyze example
+        working-directory: strivacity_flutter/example
+        run: flutter analyze
+
       - name: Build
         working-directory: strivacity_flutter/example
         run: flutter build apk
@@ -98,7 +94,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.41.9
+          flutter-version: 3.50.0
           channel: stable
           cache: true
           cache-key: "flutter-:os:-:channel:-:version:-:arch:-:hash:"
