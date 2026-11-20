@@ -24,6 +24,9 @@ Before using the example app, you'll need to setup each platform you target. For
 
 #### Android
 
+Use Flutter 3.50.0 and JDK 17 for the Android example. The project uses the
+Gradle 9.5.0 wrapper and Android Gradle Plugin 9.3.1.
+
 Open `android/app/src/main/AndroidManifest.xml` and update the following:
 
 ```xml
