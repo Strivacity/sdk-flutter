@@ -1,7 +1,7 @@
 // ignore_for_file: avoid_print
 
 import 'package:example/pages/login.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:strivacity_flutter/strivacity_flutter.dart';
 
 class EntryPage extends StatefulWidget {

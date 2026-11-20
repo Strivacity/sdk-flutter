@@ -26,6 +26,7 @@ dependencies:
   flutter_web_auth_2: ^6.0.0
   app_links: ^7.2.2
 
+  material_ui: ^1.11.1
 dependency_overrides:
   strivacity_flutter_platform_interface:
     path: ../../strivacity_flutter_platform_interface

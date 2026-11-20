@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:strivacity_flutter/strivacity_flutter.dart';
 
 class InitPage extends StatelessWidget {
