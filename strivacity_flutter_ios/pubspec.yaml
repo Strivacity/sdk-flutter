@@ -1,6 +1,6 @@
 name: strivacity_flutter_ios
 description: "iOS implementation of the strivacity_flutter plugin."
-version: 1.0.0
+version: 2.0.0
 homepage: https://github.com/Strivacity/sdk-flutter
 
 environment:
@@ -10,7 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  strivacity_flutter_platform_interface: ^1.0.0
+  strivacity_flutter_platform_interface: ^2.0.0
 
 dependency_overrides:
   strivacity_flutter_platform_interface:
