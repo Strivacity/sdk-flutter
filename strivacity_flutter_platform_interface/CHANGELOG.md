@@ -1,29 +1,44 @@
 ## Unreleased
 
-### Features
-
-- `OidcSession` now persists an optional `expiresIn` field (OIDC `expires_in`) used
-  to cap refresh skew at half the token lifetime
-- `OidcSession.isExpired(skew, {now})` computes skew-aware access-token expiry,
-  capping at half the token lifetime when `expiresIn` is known
-
-## 1.5.0 (2026-09-22)
+## 2.0.0 (2026-12-01)
 
 ### Features
 
-- `OidcParams` now supports a `resources` field (RFC 8707 resource indicators)
+- Add support for Passkeys and WebAuthn
+- Improve language handling (IN-278)
+- Add OIDC exception handling and improve token refresh error handling
+- `StrivacitySDK` now accepts an optional `refreshSkew` (seconds, default `60`) so
+  `isAuthenticated` refreshes an access token before its actual expiration (capped
+  at half of the token lifetime)
+- `OidcParams` now supports `resources`, sending each value as a separate
+  `resource` query parameter on the authorization request per
+  [RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707)
+- `NetworkConfiguration` now supports a `customRequestHeaderProvider` callback for
+  per-request header customization, applied with put-if-absent semantics (SDK-set headers
+  are preserved, except `User-Agent` which the provider may always override)
+- Add the top-level `networkConfigurationWithSdkVersionCustomHeader` helper to attach an
+  `x-sty-sdk-version` header
 
-## 1.4.0 (2026-07-28)
+### Fixes
 
-### Features
+- Read the logout redirect URL from the `Location` header and warn if it does not match the expected URL
+- Correct the order of logout operations
+- Correct handling of the `openid` scope
+- Build login parameters correctly from deep links in the example app
 
-- `NetworkConfiguration` now supports a `customRequestHeaderProvider` callback
-  (`CustomRequestHeaderProvider`) invoked fresh before every SDK HTTP request
+### Chores
+
+- Update GitHub Actions workflows and prevent merging fixup commits
+- Disable unsupported platforms
+- Replace `flutter_custom_tabs` with `flutter_web_auth_2` in the example app
+- Raise the example app's minimum SDK version to `3.47.0`
 
 ### Deprecations
 
 - `NetworkConfiguration`'s `userAgent` / `customRequestHeaders` named parameters are
   deprecated in favor of `customRequestHeaderProvider`
+- `NetworkConfigurationExtension.addSdkVersionCustomHeader()` is deprecated in favor of
+  `networkConfigurationWithSdkVersionCustomHeader`
 
 ## 1.3.0 (2025-11-20)
 
