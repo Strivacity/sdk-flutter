@@ -1,5 +1,11 @@
 ## Unreleased
 
+## 2.0.1 (2026-12-02)
+
+### Fixes
+
+- Ensure that missing `sdk_version.dart` is part of the published artifact
+
 ## 2.0.0 (2026-12-01)
 
 ### Features
